@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Group Setup - U'Qube</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/supabase-config.js"></script>
+  <style>
+    :root{--black:#1a1a1a;--dark2:#111;--gold:#C9A96E;--gold-dark:#8A7A60;--accent:#E07340;--text:#E8E6E3;--text-dim:#A39D95;--green:#10b981;--purple:#a855f7}
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:'DM Sans',sans-serif;background:var(--black);color:var(--text);min-height:100vh}
+    .header{padding:20px 24px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #222}
+    .logo{font-family:'Cormorant Garamond',serif;font-size:24px;color:var(--gold);font-weight:600;cursor:pointer}
+    .btn-sm{padding:8px 14px;border-radius:6px;border:none;cursor:pointer;font-size:13px;font-family:'DM Sans',sans-serif;background:transparent;color:var(--text-dim);border:1px solid #333}
+    .btn-sm:hover{border-color:var(--gold);color:var(--gold)}
+    .container{max-width:720px;margin:0 auto;padding:32px 20px}
+    .page-title{font-family:'Cormorant Garamond',serif;font-size:30px;margin-bottom:4px}
+    .page-title em{color:var(--gold);font-style:normal}
+    .page-sub{color:var(--text-dim);font-size:13px;margin-bottom:28px}
+    .card{background:#111;border:1px solid #222;border-radius:14px;padding:22px;margin-bottom:20px}
+    .card-title{font-size:11px;text-transform:uppercase;letter-spacing:0.1em;color:var(--gold);margin-bottom:16px;font-weight:600}
+    .checklist{display:flex;flex-direction:column;gap:10px}
+    .check-item{display:flex;align-items:center;gap:10px}
+    .check-dot{width:22px;height:22px;border-radius:50%;border:2px solid #333;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0;transition:all 0.3s}
+    .check-dot.done{background:var(--green);border-color:var(--green);color:#fff}
+    .check-label{font-size:14px;color:var(--text-dim)}
+    .check-label.done{color:var(--text)}
+    .member-row{display:flex;align-items:center;gap:12px;padding:12px;background:#1a1a1a;border:1px solid #222;border-radius:8px;margin-bottom:8px}
+    .avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#6c3de8,var(--purple));display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;flex-shrink:0}
+    .member-info{flex:1;min-width:0}
+    .member-name{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .member-email{font-size:11px;color:var(--text-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .badges{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+    .badge{font-size:10px;padding:2px 7px;border-radius:20px;font-weight:600;white-space:nowrap}
+    .bg{background:rgba(16,185,129,.15);color:var(--green);border:1px solid rgba(16,185,129,.3)}
+    .by{background:rgba(201,169,110,.15);color:var(--gold);border:1px solid rgba(201,169,110,.3)}
+    .br{background:rgba(224,115,64,.15);color:var(--accent);border:1px solid rgba(224,115,64,.3)}
+    .bk{background:rgba(100,100,100,.1);color:#555;border:1px solid rgba(100,100,100,.2)}
+    .pay-row{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid #1a1a1a}
+    .pay-row:last-child{border-bottom:none}
+    .pay-label{font-size:14px}
+    .pay-label small{display:block;font-size:11px;color:var(--text-dim);margin-top:2px}
+    .btn-pay{padding:9px 18px;background:linear-gradient(135deg,#6c3de8,var(--purple));color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;font-family:'DM Sans',sans-serif;transition:all 0.3s}
+    .btn-pay:hover{opacity:.85;transform:translateY(-1px)}
+    .btn-pay:disabled{opacity:.4;cursor:not-allowed;transform:none}
+    .paid-tag{color:var(--green);font-size:13px;font-weight:600}
+    .wheel-card{background:linear-gradient(135deg,rgba(108,61,232,.1),rgba(168,85,247,.1));border:1px solid rgba(168,85,247,.3);border-radius:14px;padding:24px;margin-bottom:20px;text-align:center}
+    .wheel-title{font-family:'Cormorant Garamond',serif;font-size:26px;margin-bottom:8px}
+    .wheel-title em{color:var(--purple);font-style:normal}
+    .wheel-desc{color:var(--text-dim);font-size:13px;margin-bottom:20px;line-height:1.5}
+    .btn-primary{padding:13px 28px;background:linear-gradient(135deg,#6c3de8,var(--purple));color:#fff;border:none;border-radius:9px;cursor:pointer;font-size:14px;font-weight:700;font-family:'DM Sans',sans-serif;transition:all 0.3s}
+    .btn-primary:hover{opacity:.85;transform:translateY(-2px)}
+    .btn-primary:disabled{opacity:.4;cursor:not-allowed;transform:none}
+    .btn-gold{padding:13px 28px;background:var(--gold);color:#111;border:none;border-radius:9px;cursor:pointer;font-size:14px;font-weight:700;font-family:'DM Sans',sans-serif;transition:all 0.3s}
+    .btn-gold:hover{background:var(--gold-dark);transform:translateY(-2px)}
+    .dt-input{width:100%;background:rgba(168,85,247,.1);border:1px solid rgba(168,85,247,.3);color:var(--text);padding:11px 14px;font-size:14px;font-family:'DM Sans',sans-serif;border-radius:8px;margin-bottom:14px}
+    .dt-input:focus{outline:none;border-color:var(--purple)}
+    .info-pill{background:rgba(168,85,247,.1);border:1px solid rgba(168,85,247,.2);border-radius:8px;padding:10px 14px;font-size:13px;color:var(--purple);margin-bottom:14px;text-align:left}
+    .spinner{display:inline-block;width:13px;height:13px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite;vertical-align:middle;margin-right:5px}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .empty{text-align:center;padding:40px;color:var(--text-dim)}
+    .btn-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:4px}
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="logo" onclick="window.location.href='/dashboard-empty.html'">U'Qube</div>
+    <button class="btn-sm" onclick="logout()">Log Out</button>
+  </div>
+
+  <div class="container" id="app">
+    <div class="empty"><div style="font-size:32px;margin-bottom:10px">⏳</div><p>Loading...</p></div>
+  </div>
+
+  <script>
+    let user = null, group = null, members = [], myMember = null, isCreator = false;
+    const params = new URLSearchParams(location.search);
+    let groupId = params.get('groupId');
+
+    async function init() {
+      await new Promise(r => setTimeout(r, 300));
+      user = await getCurrentUser();
+      if (!user) { location.href = '/index.html'; return; }
+
+      if (!groupId) {
+        const { data: gm } = await supabase.from('group_members').select('group_id').eq('user_id', user.id);
+        if (gm?.length) {
+          const { data: pg } = await supabase.from('groups').select('id').in('id', gm.map(m => m.group_id)).eq('status', 'pending').order('created_at', { ascending: false }).limit(1).maybeSingle();
+          if (pg) groupId = pg.id;
+        }
+      }
+
+      if (!groupId) {
+        document.getElementById('app').innerHTML = `<div class="empty"><div style="font-size:44px;margin-bottom:12px">👥</div><h3 style="color:var(--text);margin-bottom:8px">No Pending Groups</h3><p>You don't have any groups waiting to start.</p><button onclick="location.href='/create-group.html'" style="margin-top:20px;padding:11px 22px;background:var(--gold);color:#111;border:none;border-radius:8px;cursor:pointer;font-weight:700;font-family:'DM Sans',sans-serif">Create a Group</button></div>`;
+        return;
+      }
+
+      await load();
+      supabase.channel('gm-' + groupId).on('postgres_changes', { event: '*', schema: 'public', table: 'group_members', filter: `group_id=eq.${groupId}` }, load).subscribe();
+    }
+
+    async function load() {
+      const { data: g } = await supabase.from('groups').select('*').eq('id', groupId).single();
+      if (!g) return;
+      group = g;
+      const { data: mems } = await supabase.from('group_members').select('*, profiles(full_name, email)').eq('group_id', groupId);
+      members = mems || [];
+      myMember = members.find(m => m.user_id === user.id);
+      isCreator = group.creator_id === user.id;
+      if (g.status === 'active') { location.href = `/dashboard.html?groupId=${groupId}`; return; }
+      render();
+    }
+
+    function render() {
+      const accepted = members.filter(m => m.invite_status === 'accepted');
+      const depositPaid = members.filter(m => m.deposit_paid);
+      const allAccepted = accepted.length === members.length;
+      const allDeposit = depositPaid.length === members.length;
+      const allReady = allAccepted && allDeposit;
+
+      document.getElementById('app').innerHTML = `
+        <div class="page-title"><em>${group.name}</em></div>
+        <p class="page-sub">£${group.monthly_contribution} / ${group.cycle_frequency} · ${group.total_members} members</p>
+
+        <div class="card">
+          <div class="card-title">Setup Progress</div>
+          <div class="checklist">
+            <div class="check-item"><div class="check-dot done">✓</div><span class="check-label done">Group created</span></div>
+            <div class="check-item"><div class="check-dot ${allAccepted ? 'done' : ''}"> ${allAccepted ? '✓' : ''}</div><span class="check-label ${allAccepted ? 'done' : ''}">All members accepted (${accepted.length}/${members.length})</span></div>
+            <div class="check-item"><div class="check-dot ${allDeposit ? 'done' : ''}">  ${allDeposit ? '✓' : ''}</div><span class="check-label ${allDeposit ? 'done' : ''}">All deposits paid (${depositPaid.length}/${members.length})</span></div>
+            <div class="check-item"><div class="check-dot ${group.wheel_spin_completed ? 'done' : ''}"> ${group.wheel_spin_completed ? '✓' : ''}</div><span class="check-label ${group.wheel_spin_completed ? 'done' : ''}">Payout order set (wheel spin)</span></div>
+          </div>
+        </div>
+
+        ${myMember ? renderMyPayments() : ''}
+
+        <div class="card">
+          <div class="card-title">Members</div>
+          ${members.map(renderMember).join('')}
+        </div>
+
+        ${isCreator ? renderWheelSection(allReady) : renderWheelInfo(allReady)}
+      `;
+    }
+
+    function renderMyPayments() {
+      return `
+        <div class="card" style="border-color:rgba(201,169,110,.2)">
+          <div class="card-title">My Payments</div>
+          <div class="pay-row">
+            <div class="pay-label">Refundable Deposit<small>£${group.deposit_amount}</small></div>
+            ${myMember.deposit_paid
+              ? '<span class="paid-tag">✓ Paid</span>'
+              : myMember.invite_status === 'accepted'
+                ? `<button class="btn-pay" onclick="payDeposit()">Pay £${group.deposit_amount}</button>`
+                : '<span style="font-size:11px;color:var(--text-dim)">Accept invite first</span>'}
+          </div>
+          <div class="pay-row">
+            <div class="pay-label">First Contribution<small>£${group.monthly_contribution}</small></div>
+            ${myMember.first_contribution_paid
+              ? '<span class="paid-tag">✓ Paid</span>'
+              : myMember.deposit_paid
+                ? `<button class="btn-pay" onclick="payFirst()">Pay £${group.monthly_contribution}</button>`
+                : '<span style="font-size:11px;color:var(--text-dim)">Pay deposit first</span>'}
+          </div>
+        </div>`;
+    }
+
+    function renderMember(m) {
+      const name = m.profiles?.full_name || m.email || 'Member';
+      const email = m.profiles?.email || m.email || '';
+      const inv = m.invite_status === 'accepted' ? `<span class="badge bg">✓ Accepted</span>` : m.invite_status === 'declined' ? `<span class="badge br">✗ Declined</span>` : `<span class="badge bk">⏳ Pending</span>`;
+      const dep = m.deposit_paid ? `<span class="badge bg">Deposit ✓</span>` : `<span class="badge by">Deposit Pending</span>`;
+      const role = m.role === 'creator' ? `<span class="badge by">Creator</span>` : '';
+      return `<div class="member-row"><div class="avatar">${name[0].toUpperCase()}</div><div class="member-info"><div class="member-name">${name}</div><div class="member-email">${email}</div></div><div class="badges">${role}${inv}${dep}</div></div>`;
+    }
+
+    function renderWheelSection(allReady) {
+      const sched = group.wheel_spin_scheduled_at;
+      return `
+        <div class="wheel-card">
+          <div class="wheel-title">🎡 <em>Wheel Spin</em></div>
+          <p class="wheel-desc">${allReady ? 'All members ready! Schedule a spin time — everyone will get an email.' : 'Wheel spin unlocks once all members have accepted and paid deposits.'}</p>
+          ${sched ? `<div class="info-pill">⏰ Scheduled: <strong>${new Date(sched).toLocaleString('en-GB')}</strong></div>` : ''}
+          ${allReady ? `
+            <div style="text-align:left;margin-bottom:16px">
+              <label style="font-size:11px;color:var(--gold);letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:8px">Pick spin date & time</label>
+              <input type="datetime-local" class="dt-input" id="spinDT" min="${new Date().toISOString().slice(0,16)}">
+            </div>
+            <div class="btn-row">
+              <button class="btn-primary" id="schedBtn" onclick="scheduleWheelSpin()">📧 Schedule & Notify All</button>
+              <button class="btn-gold" onclick="location.href='/wheel-spin.html?groupId=${groupId}'">🎡 Spin Now</button>
+            </div>
+          ` : `<button class="btn-primary" disabled>Waiting for all members...</button>`}
+        </div>`;
+    }
+
+    function renderWheelInfo(allReady) {
+      if (!allReady) return '';
+      return `<div class="wheel-card"><div class="wheel-title">🎡 <em>Wheel Spin</em> Pending</div><p class="wheel-desc">All members are ready! Waiting for the creator to schedule the wheel spin. You'll get an email when it's set.</p>${group.wheel_spin_scheduled_at ? `<div class="info-pill">⏰ Scheduled: <strong>${new Date(group.wheel_spin_scheduled_at).toLocaleString('en-GB')}</strong></div>` : ''}</div>`;
+    }
+
+    async function payDeposit() {
+      if (!confirm(`Mock Payment: Mark £${group.deposit_amount} deposit as paid?`)) return;
+      const btns = document.querySelectorAll('.btn-pay');
+      btns.forEach(b => b.disabled = true);
+      await supabase.from('payments').insert({ group_id: groupId, user_id: user.id, payment_type: 'deposit', amount: group.deposit_amount, status: 'completed' });
+      const { error } = await supabase.from('group_members').update({ deposit_paid: true, deposit_paid_at: new Date().toISOString() }).eq('group_id', groupId).eq('user_id', user.id);
+      if (error) alert('Error: ' + error.message);
+      await load();
+    }
+
+    async function payFirst() {
+      if (!confirm(`Mock Payment: Mark £${group.monthly_contribution} first contribution as paid?`)) return;
+      await supabase.from('payments').insert({ group_id: groupId, user_id: user.id, payment_type: 'contribution', amount: group.monthly_contribution, cycle_number: 1, status: 'completed' });
+      await supabase.from('group_members').update({ first_contribution_paid: true, first_contribution_paid_at: new Date().toISOString() }).eq('group_id', groupId).eq('user_id', user.id);
+      await load();
+    }
+
+    async function scheduleWheelSpin() {
+      const dtVal = document.getElementById('spinDT')?.value;
+      if (!dtVal) { alert('Please select a date and time.'); return; }
+      const btn = document.getElementById('schedBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span>Sending...';
+
+      const spinISO = new Date(dtVal).toISOString();
+      await supabase.from('groups').update({ wheel_spin_scheduled_at: spinISO }).eq('id', groupId);
+
+      const notifyMembers = members.filter(m => m.invite_status === 'accepted').map(m => ({ email: m.profiles?.email || m.email, name: m.profiles?.full_name || m.email }));
+      const profile = await getUserProfile(user.id);
+
+      try {
+        await fetch('/api/send-wheel-notification', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ members: notifyMembers, groupName: group.name, groupId, spinDateTime: spinISO, creatorName: profile?.full_name || user.email })
+        });
+        await supabase.from('email_logs').insert(notifyMembers.map(m => ({ recipient_email: m.email, email_type: 'wheel_spin_scheduled', group_id: groupId, status: 'sent' })));
+        alert(`✓ Scheduled & emailed ${notifyMembers.length} members!`);
+      } catch (e) {
+        alert('Scheduled (email send failed: ' + e.message + ')');
+      }
+      await load();
+    }
+
+    init();
+  </script>
+</body>
+</html>

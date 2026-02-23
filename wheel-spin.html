@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wheel Spin - U'Qube</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/supabase-config.js"></script>
+  <style>
+    :root{--black:#0d0d0d;--gold:#C9A96E;--gold-dark:#8A7A60;--text:#E8E6E3;--text-dim:#A39D95;--purple:#a855f7}
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:'DM Sans',sans-serif;background:var(--black);color:var(--text);min-height:100vh}
+    .header{padding:18px 24px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1a1a1a}
+    .logo{font-family:'Cormorant Garamond',serif;font-size:24px;color:var(--gold);font-weight:600;cursor:pointer}
+    .container{max-width:800px;margin:0 auto;padding:32px 20px}
+    .title{font-family:'Cormorant Garamond',serif;font-size:36px;text-align:center;margin-bottom:8px}
+    .title em{color:var(--gold);font-style:normal}
+    .subtitle{text-align:center;color:var(--text-dim);font-size:14px;margin-bottom:32px}
+    .wheel-wrap{position:relative;display:flex;justify-content:center;align-items:center;margin-bottom:32px}
+    .wheel-pointer{position:absolute;top:-8px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:30px solid var(--gold);z-index:10;filter:drop-shadow(0 2px 6px rgba(201,169,110,.5))}
+    canvas{border-radius:50%;box-shadow:0 0 60px rgba(168,85,247,.2),0 0 120px rgba(168,85,247,.1)}
+    .spin-info{text-align:center;font-size:14px;color:var(--text-dim);margin-bottom:24px}
+    .spin-info strong{color:var(--gold)}
+    .btn-spin{display:block;margin:0 auto;padding:16px 48px;background:linear-gradient(135deg,#6c3de8,var(--purple));color:#fff;border:none;border-radius:12px;cursor:pointer;font-size:16px;font-weight:700;font-family:'DM Sans',sans-serif;transition:all 0.3s;letter-spacing:.02em}
+    .btn-spin:hover{opacity:.9;transform:translateY(-2px);box-shadow:0 8px 30px rgba(168,85,247,.4)}
+    .btn-spin:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+    .result-banner{background:linear-gradient(135deg,rgba(108,61,232,.2),rgba(168,85,247,.2));border:1px solid rgba(168,85,247,.4);border-radius:14px;padding:20px;text-align:center;margin-bottom:24px;animation:pop .4s ease}
+    @keyframes pop{from{transform:scale(0.9);opacity:0}to{transform:scale(1);opacity:1}}
+    .result-pos{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--text-dim);margin-bottom:4px}
+    .result-name{font-family:'Cormorant Garamond',serif;font-size:28px;color:var(--gold)}
+    .result-date{font-size:13px;color:var(--text-dim);margin-top:6px}
+    .payout-list{background:#111;border:1px solid #222;border-radius:14px;padding:20px;margin-bottom:24px}
+    .payout-title{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--gold);margin-bottom:14px;font-weight:600}
+    .payout-item{display:flex;align-items:center;gap:14px;padding:12px;background:#1a1a1a;border:1px solid #222;border-radius:8px;margin-bottom:8px;animation:slideIn .3s ease}
+    @keyframes slideIn{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:translateX(0)}}
+    .pos-badge{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#6c3de8,var(--purple));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+    .pos-badge.pos-1{background:linear-gradient(135deg,#c9a96e,#e0c080)}
+    .pos-badge.pos-2{background:linear-gradient(135deg,#888,#aaa)}
+    .pos-badge.pos-3{background:linear-gradient(135deg,#b87333,#d4864a)}
+    .item-info{flex:1}
+    .item-name{font-size:13px;font-weight:500}
+    .item-date{font-size:11px;color:var(--text-dim)}
+    .btn-go{display:block;width:100%;padding:14px;background:var(--gold);color:#111;border:none;border-radius:10px;cursor:pointer;font-size:14px;font-weight:700;font-family:'DM Sans',sans-serif;margin-top:8px;transition:all .3s}
+    .btn-go:hover{background:var(--gold-dark)}
+    .spinner{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite;vertical-align:middle;margin-right:6px}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .empty{text-align:center;padding:40px;color:var(--text-dim)}
+    .not-creator{text-align:center;padding:32px;background:#111;border:1px solid #222;border-radius:14px}
+    .live-badge{display:inline-block;padding:3px 10px;background:rgba(239,68,68,.2);color:#ef4444;border-radius:20px;font-size:11px;font-weight:700;margin-left:8px;animation:pulse 2s infinite}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="logo" onclick="window.location.href='/dashboard-empty.html'">U'Qube</div>
+    <span style="font-size:13px;color:var(--text-dim)" id="groupNameHeader"></span>
+  </div>
+
+  <div class="container">
+    <div id="app"><div class="empty"><div style="font-size:32px;margin-bottom:10px">🎡</div><p>Loading wheel...</p></div></div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(location.search);
+    const groupId = params.get('groupId');
+    let user = null, group = null, members = [], remaining = [], isCreator = false;
+    let spinning = false, spinCount = 0;
+    let canvas, ctx, segments = [], currentAngle = 0;
+    const COLORS = ['#6c3de8','#a855f7','#C9A96E','#8b5cf6','#7c3aed','#9333ea','#c026d3','#d946ef','#a21caf'];
+
+    async function init() {
+      await new Promise(r => setTimeout(r, 300));
+      user = await getCurrentUser();
+      if (!user) { location.href = '/index.html'; return; }
+      if (!groupId) { location.href = '/dashboard-empty.html'; return; }
+      await loadData();
+
+      // Subscribe to realtime payout order updates
+      supabase.channel('payout-' + groupId).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'payout_order', filter: `group_id=eq.${groupId}` }, () => loadData()).subscribe();
+    }
+
+    async function loadData() {
+      const { data: g } = await supabase.from('groups').select('*').eq('id', groupId).single();
+      if (!g) return;
+      group = g;
+      document.getElementById('groupNameHeader').textContent = g.name;
+      isCreator = g.creator_id === user.id;
+
+      const { data: mems } = await supabase.from('group_members').select('*, profiles(full_name, email)').eq('group_id', groupId).eq('invite_status', 'accepted');
+      members = mems || [];
+
+      const { data: payouts } = await supabase.from('payout_order').select('*, profiles(full_name)').eq('group_id', groupId).order('position');
+      const assignedUserIds = new Set((payouts || []).map(p => p.user_id));
+      remaining = members.filter(m => m.user_id && !assignedUserIds.has(m.user_id));
+      spinCount = (payouts || []).length;
+
+      render(payouts || []);
+    }
+
+    function render(payouts) {
+      if (!isCreator && remaining.length > 0) {
+        renderViewer(payouts);
+        return;
+      }
+
+      let html = `
+        <div class="title">🎡 Payout <em>Wheel</em></div>
+        <p class="subtitle">Spin to determine the payout order for ${group.name} <span class="live-badge">LIVE</span></p>
+      `;
+
+      if (remaining.length > 0) {
+        html += `<div class="spin-info">Spin <strong>${spinCount + 1} of ${members.length}</strong> — selecting next: <strong>${remaining.map(m => getName(m)).join(', ')}</strong></div>`;
+        html += `<div class="wheel-wrap"><div class="wheel-pointer"></div><canvas id="wheelCanvas" width="340" height="340"></canvas></div>`;
+        html += `<button class="btn-spin" id="spinBtn" onclick="spinWheel()">🎡 Spin!</button>`;
+      } else {
+        html += `<div class="spin-info" style="color:var(--text);font-size:15px">🎉 All positions assigned! Payout order is set.</div>`;
+      }
+
+      if (payouts.length > 0) {
+        html += `<div class="payout-list" style="margin-top:28px"><div class="payout-title">Payout Order</div>`;
+        payouts.forEach(p => {
+          const name = p.profiles?.full_name || 'Member';
+          const dateStr = p.payout_date ? new Date(p.payout_date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '—';
+          const cls = p.position <= 3 ? `pos-${p.position}` : '';
+          html += `<div class="payout-item"><div class="pos-badge ${cls}">#${p.position}</div><div class="item-info"><div class="item-name">${name}</div><div class="item-date">Payout: ${dateStr}</div></div></div>`;
+        });
+        html += `</div>`;
+        if (remaining.length === 0) {
+          html += `<button class="btn-go" onclick="finishAndGoToDashboard()">✓ Complete Setup → Go to Dashboard</button>`;
+        }
+      }
+
+      document.getElementById('app').innerHTML = html;
+
+      if (remaining.length > 0) {
+        setupCanvas();
+      }
+    }
+
+    function renderViewer(payouts) {
+      let html = `
+        <div class="title">🎡 Payout <em>Wheel</em></div>
+        <p class="subtitle">Watching the wheel spin for ${group.name}</p>
+        <div class="not-creator"><p style="color:var(--text-dim);margin-bottom:8px">Only the group creator can spin the wheel.</p><p style="font-size:13px;color:#555">Watch the payout order being set below.</p></div>
+      `;
+      if (payouts.length > 0) {
+        html += `<div class="payout-list" style="margin-top:20px"><div class="payout-title">Payout Order (${payouts.length}/${members.length})</div>`;
+        payouts.forEach(p => {
+          const name = p.profiles?.full_name || 'Member';
+          const dateStr = p.payout_date ? new Date(p.payout_date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '—';
+          const cls = p.position <= 3 ? `pos-${p.position}` : '';
+          html += `<div class="payout-item"><div class="pos-badge ${cls}">#${p.position}</div><div class="item-info"><div class="item-name">${name}</div><div class="item-date">Payout: ${dateStr}</div></div></div>`;
+        });
+        html += `</div>`;
+      }
+      document.getElementById('app').innerHTML = html;
+    }
+
+    function getName(m) {
+      return m.profiles?.full_name || m.profiles?.email || m.email || 'Member';
+    }
+
+    function setupCanvas() {
+      canvas = document.getElementById('wheelCanvas');
+      if (!canvas) return;
+      ctx = canvas.getContext('2d');
+      segments = remaining.map((m, i) => ({
+        text: getName(m).split(' ')[0], // First name only for wheel
+        member: m,
+        color: COLORS[i % COLORS.length]
+      }));
+      drawWheel(0);
+    }
+
+    function drawWheel(rotation) {
+      const cx = canvas.width / 2, cy = canvas.height / 2, r = cx - 10;
+      const segAngle = (2 * Math.PI) / segments.length;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Draw segments
+      segments.forEach((seg, i) => {
+        const start = rotation + i * segAngle;
+        const end = start + segAngle;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, r, start, end);
+        ctx.closePath();
+        ctx.fillStyle = seg.color;
+        ctx.fill();
+        ctx.strokeStyle = '#0d0d0d';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Text
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(start + segAngle / 2);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#fff';
+        ctx.font = `bold ${segments.length > 8 ? 11 : 13}px DM Sans`;
+        ctx.shadowColor = 'rgba(0,0,0,0.5)';
+        ctx.shadowBlur = 4;
+        ctx.fillText(seg.text, r - 14, 5);
+        ctx.restore();
+      });
+
+      // Center circle
+      ctx.beginPath();
+      ctx.arc(cx, cy, 28, 0, 2 * Math.PI);
+      ctx.fillStyle = '#0d0d0d';
+      ctx.fill();
+      ctx.strokeStyle = '#C9A96E';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.fillStyle = '#C9A96E';
+      ctx.font = 'bold 18px DM Sans';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('🎡', cx, cy);
+    }
+
+    async function spinWheel() {
+      if (spinning || remaining.length === 0) return;
+      const btn = document.getElementById('spinBtn');
+      btn.disabled = true;
+      spinning = true;
+
+      // Calculate target: random segment
+      const targetIndex = Math.floor(Math.random() * segments.length);
+      const segAngle = (2 * Math.PI) / segments.length;
+      // Pointer is at top (- Math.PI/2), so we need to land with targetIndex segment at top
+      const targetAngle = -(targetIndex * segAngle) - (segAngle / 2) + (Math.PI / 2);
+      const extraSpins = (5 + Math.floor(Math.random() * 4)) * 2 * Math.PI;
+      const totalRotation = extraSpins + targetAngle - (currentAngle % (2 * Math.PI));
+
+      const duration = 4000 + Math.random() * 1500;
+      const startTime = Date.now();
+      const startAngle = currentAngle;
+
+      function easeOut(t) { return 1 - Math.pow(1 - t, 4); }
+
+      function animate() {
+        const elapsed = Date.now() - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        currentAngle = startAngle + totalRotation * easeOut(progress);
+        drawWheel(currentAngle);
+
+        if (progress < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          spinning = false;
+          const selected = segments[targetIndex];
+          savePayoutResult(selected.member);
+        }
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    async function savePayoutResult(member) {
+      spinCount++;
+      const position = spinCount;
+
+      // Calculate payout date based on cycle frequency
+      const cycleMap = { '1 week': 7, '2 weeks': 14, '3 weeks': 21, '1 month': 30 };
+      const daysPerCycle = cycleMap[group.cycle_frequency] || 30;
+      const payoutDate = new Date();
+      payoutDate.setDate(payoutDate.getDate() + (daysPerCycle * position));
+
+      const { error } = await supabase.from('payout_order').insert({
+        group_id: groupId,
+        user_id: member.user_id,
+        position,
+        payout_date: payoutDate.toISOString(),
+        payout_amount: group.monthly_contribution * members.length,
+        status: 'scheduled'
+      });
+
+      // Also update group_members with payout position
+      await supabase.from('group_members').update({ payout_position: position, payout_date: payoutDate.toISOString() }).eq('group_id', groupId).eq('user_id', member.user_id);
+
+      if (error) console.error('Save payout error:', error);
+      await loadData();
+    }
+
+    async function finishAndGoToDashboard() {
+      // Mark group as active
+      await supabase.from('groups').update({ status: 'active', wheel_spin_completed: true, started_at: new Date().toISOString() }).eq('id', groupId);
+
+      // Create contribution schedule
+      const cycleMap = { '1 week': 7, '2 weeks': 14, '3 weeks': 21, '1 month': 30 };
+      const daysPerCycle = cycleMap[group.cycle_frequency] || 30;
+      const scheduleInserts = Array.from({ length: members.length }, (_, i) => ({
+        group_id: groupId,
+        cycle_number: i + 1,
+        due_date: new Date(Date.now() + daysPerCycle * (i + 1) * 86400000).toISOString()
+      }));
+      await supabase.from('contribution_schedule').insert(scheduleInserts);
+
+      location.href = `/dashboard.html?groupId=${groupId}`;
+    }
+
+    init();
+  </script>
+</body>
+</html>

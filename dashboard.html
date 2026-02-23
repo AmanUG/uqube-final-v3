@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - U'Qube</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/supabase-config.js"></script>
+  <style>
+    :root{--black:#1a1a1a;--dark2:#111;--gold:#C9A96E;--gd:#8A7A60;--accent:#E07340;--text:#E8E6E3;--dim:#A39D95;--green:#10b981;--purple:#a855f7;--red:#ef4444}
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:'DM Sans',sans-serif;background:var(--black);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
+    .header{padding:16px 24px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #222;position:sticky;top:0;background:var(--black);z-index:100}
+    .logo{font-family:'Cormorant Garamond',serif;font-size:24px;color:var(--gold);font-weight:600;cursor:pointer}
+    .header-right{display:flex;align-items:center;gap:12px}
+    .user-email{font-size:12px;color:var(--dim)}
+    .btn-sm{padding:7px 14px;border-radius:6px;border:1px solid #333;background:transparent;color:var(--dim);font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif}
+    .btn-sm:hover{border-color:var(--gold);color:var(--gold)}
+    .tabs{display:flex;gap:0;border-bottom:1px solid #222;padding:0 20px;background:var(--dark2)}
+    .tab{padding:14px 18px;cursor:pointer;font-size:13px;color:var(--dim);border-bottom:2px solid transparent;transition:all .3s;font-weight:500}
+    .tab.active{color:var(--gold);border-bottom-color:var(--gold)}
+    .tab:hover:not(.active){color:var(--text)}
+    .main{flex:1;display:grid;grid-template-columns:1fr;max-width:1000px;margin:0 auto;width:100%;padding:24px 20px;gap:20px}
+    @media(min-width:768px){.main.with-chat{grid-template-columns:1fr 340px}}
+    .section{background:var(--dark2);border:1px solid #222;border-radius:14px;padding:22px}
+    .sec-title{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--gold);margin-bottom:16px;font-weight:600}
+    .stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:20px}
+    .stat-card{background:#1a1a1a;border:1px solid #222;border-radius:10px;padding:16px}
+    .stat-label{font-size:11px;color:var(--dim);margin-bottom:6px}
+    .stat-val{font-size:20px;font-weight:700;color:var(--text)}
+    .stat-val.gold{color:var(--gold)}
+    .stat-val.green{color:var(--green)}
+    .payout-item{display:flex;align-items:center;gap:12px;padding:12px;background:#1a1a1a;border:1px solid #222;border-radius:8px;margin-bottom:8px}
+    .pos-badge{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;background:linear-gradient(135deg,#6c3de8,var(--purple));color:#fff}
+    .pos-badge.p1{background:linear-gradient(135deg,#c9a96e,#e0c080);color:#111}
+    .pos-badge.p2{background:linear-gradient(135deg,#888,#bbb);color:#111}
+    .pos-badge.p3{background:linear-gradient(135deg,#b87333,#d4864a)}
+    .payout-info{flex:1}
+    .payout-name{font-size:13px;font-weight:500}
+    .payout-date{font-size:11px;color:var(--dim)}
+    .payout-status{font-size:11px;padding:2px 8px;border-radius:10px;font-weight:600}
+    .ps-sched{background:rgba(168,85,247,.15);color:var(--purple);border:1px solid rgba(168,85,247,.3)}
+    .ps-done{background:rgba(16,185,129,.15);color:var(--green);border:1px solid rgba(16,185,129,.3)}
+    .ps-me{background:rgba(201,169,110,.15);color:var(--gold);border:1px solid rgba(201,169,110,.3)}
+    .contrib-section{margin-top:4px}
+    .contrib-row{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid #1a1a1a}
+    .contrib-row:last-child{border-bottom:none}
+    .contrib-label{font-size:14px}
+    .contrib-label small{display:block;font-size:11px;color:var(--dim);margin-top:2px}
+    .paid-tag{color:var(--green);font-size:12px;font-weight:600}
+    .btn-pay{padding:8px 16px;background:linear-gradient(135deg,#6c3de8,var(--purple));color:#fff;border:none;border-radius:7px;cursor:pointer;font-size:12px;font-weight:600;font-family:'DM Sans',sans-serif;transition:all .3s}
+    .btn-pay:hover{opacity:.85}
+    .btn-pay:disabled{opacity:.4;cursor:not-allowed}
+    /* Chat */
+    .chat-panel{background:var(--dark2);border:1px solid #222;border-radius:14px;display:flex;flex-direction:column;height:500px}
+    .chat-header{padding:16px 18px;border-bottom:1px solid #222;display:flex;justify-content:space-between;align-items:center}
+    .chat-title{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--gold);font-weight:600}
+    .chat-messages{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+    .chat-messages::-webkit-scrollbar{width:4px}
+    .chat-messages::-webkit-scrollbar-thumb{background:#333;border-radius:2px}
+    .msg{display:flex;flex-direction:column;max-width:85%}
+    .msg.mine{align-self:flex-end;align-items:flex-end}
+    .msg.other{align-self:flex-start;align-items:flex-start}
+    .msg-bubble{padding:9px 13px;border-radius:12px;font-size:13px;line-height:1.5;word-break:break-word}
+    .msg.mine .msg-bubble{background:linear-gradient(135deg,#6c3de8,var(--purple));color:#fff;border-radius:12px 12px 4px 12px}
+    .msg.other .msg-bubble{background:#222;color:var(--text);border-radius:12px 12px 12px 4px}
+    .msg-meta{font-size:10px;color:var(--dim);margin-top:2px;display:flex;gap:6px}
+    .chat-input-wrap{padding:12px;border-top:1px solid #222;display:flex;gap:8px}
+    .chat-input{flex:1;background:#1a1a1a;border:1px solid #2a2a2a;color:var(--text);padding:10px 13px;font-size:13px;font-family:'DM Sans',sans-serif;border-radius:8px;resize:none;max-height:80px}
+    .chat-input:focus{outline:none;border-color:var(--purple)}
+    .btn-send{padding:8px 14px;background:linear-gradient(135deg,#6c3de8,var(--purple));color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;transition:all .3s;flex-shrink:0}
+    .btn-send:hover{opacity:.85}
+    /* Video */
+    .video-btn{display:flex;align-items:center;gap:10px;padding:14px 18px;background:#1a1a1a;border:1px solid rgba(16,185,129,.3);border-radius:10px;cursor:pointer;transition:all .3s;width:100%;font-family:'DM Sans',sans-serif;color:var(--text)}
+    .video-btn:hover{border-color:var(--green);background:rgba(16,185,129,.05)}
+    .video-icon{width:36px;height:36px;border-radius:50%;background:rgba(16,185,129,.15);display:flex;align-items:center;justify-content:center;font-size:16px}
+    .video-text{text-align:left}
+    .video-title{font-size:13px;font-weight:600;color:var(--green)}
+    .video-sub{font-size:11px;color:var(--dim)}
+    #jitsiContainer{border-radius:10px;overflow:hidden;margin-top:14px;display:none;height:350px}
+    /* Members tab */
+    .member-row{display:flex;align-items:center;gap:12px;padding:12px;background:#1a1a1a;border:1px solid #222;border-radius:8px;margin-bottom:8px}
+    .avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#6c3de8,var(--purple));display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;flex-shrink:0}
+    .badges{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+    .badge{font-size:10px;padding:2px 7px;border-radius:20px;font-weight:600}
+    .bg{background:rgba(16,185,129,.15);color:var(--green);border:1px solid rgba(16,185,129,.3)}
+    .by{background:rgba(201,169,110,.15);color:var(--gold);border:1px solid rgba(201,169,110,.3)}
+    .spinner{display:inline-block;width:13px;height:13px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite;vertical-align:middle;margin-right:5px}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .empty{text-align:center;padding:32px;color:var(--dim)}
+    .tab-panel{display:none}
+    .tab-panel.active{display:block}
+    .reminder-sent{background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3);border-radius:8px;padding:10px 14px;font-size:12px;color:var(--green);margin-top:12px}
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="logo" onclick="location.href='/dashboard-empty.html'">U'Qube</div>
+    <div class="header-right">
+      <span class="user-email" id="userEmail"></span>
+      <button class="btn-sm" onclick="logout()">Log Out</button>
+    </div>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <div class="tab active" onclick="switchTab('overview')">Overview</div>
+    <div class="tab" onclick="switchTab('payouts')">Payouts</div>
+    <div class="tab" onclick="switchTab('payments')">Payments</div>
+    <div class="tab" onclick="switchTab('members')">Members</div>
+    <div class="tab" onclick="switchTab('social')">Chat & Video</div>
+  </div>
+
+  <div class="main" id="main">
+    <div class="empty"><div style="font-size:32px;margin-bottom:10px">📊</div><p>Loading dashboard...</p></div>
+  </div>
+
+  <script>
+    let user = null, group = null, members = [], myMember = null, isCreator = false;
+    let payouts = [], myPayments = [], chatChannel = null;
+    const params = new URLSearchParams(location.search);
+    let groupId = params.get('groupId');
+    let currentTab = 'overview';
+
+    async function init() {
+      await new Promise(r => setTimeout(r, 300));
+      user = await getCurrentUser();
+      if (!user) { location.href = '/index.html'; return; }
+      document.getElementById('userEmail').textContent = user.email;
+
+      if (!groupId) {
+        // Find user's active group
+        const { data: gm } = await supabase.from('group_members').select('group_id').eq('user_id', user.id);
+        if (gm?.length) {
+          const { data: ag } = await supabase.from('groups').select('id').in('id', gm.map(m => m.group_id)).eq('status', 'active').order('created_at', { ascending: false }).limit(1).maybeSingle();
+          if (ag) groupId = ag.id;
+        }
+      }
+
+      if (!groupId) { location.href = '/dashboard-empty.html'; return; }
+      await loadAll();
+      setupRealtime();
+    }
+
+    async function loadAll() {
+      const [gRes, mRes, pRes, payRes] = await Promise.all([
+        supabase.from('groups').select('*').eq('id', groupId).single(),
+        supabase.from('group_members').select('*, profiles(full_name, email)').eq('group_id', groupId),
+        supabase.from('payout_order').select('*, profiles(full_name, email)').eq('group_id', groupId).order('position'),
+        supabase.from('payments').select('*').eq('group_id', groupId).eq('user_id', user.id).order('paid_at', { ascending: false })
+      ]);
+      group = gRes.data;
+      members = mRes.data || [];
+      payouts = pRes.data || [];
+      myPayments = payRes.data || [];
+      myMember = members.find(m => m.user_id === user.id);
+      isCreator = group?.creator_id === user.id;
+      renderCurrentTab();
+    }
+
+    function setupRealtime() {
+      chatChannel = supabase.channel('chat-' + groupId)
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_messages', filter: `group_id=eq.${groupId}` }, (payload) => {
+          appendChatMessage(payload.new);
+        })
+        .subscribe();
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab').forEach((t, i) => {
+        t.classList.toggle('active', ['overview','payouts','payments','members','social'][i] === tab);
+      });
+      renderCurrentTab();
+    }
+
+    function renderCurrentTab() {
+      if (!group) return;
+      const container = document.getElementById('main');
+      
+      if (currentTab === 'social') {
+        container.className = 'main with-chat';
+        container.innerHTML = renderSocialLeft() + renderChatPanel();
+        loadChatMessages();
+      } else {
+        container.className = 'main';
+        if (currentTab === 'overview') container.innerHTML = renderOverview();
+        else if (currentTab === 'payouts') container.innerHTML = renderPayouts();
+        else if (currentTab === 'payments') container.innerHTML = renderPayments();
+        else if (currentTab === 'members') container.innerHTML = renderMembersTab();
+      }
+    }
+
+    function renderOverview() {
+      const myPayout = payouts.find(p => p.user_id === user.id);
+      const paidThisCycle = myPayments.filter(p => p.payment_type === 'contribution').length;
+      const totalPot = (group.monthly_contribution || 0) * members.length;
+      const nextPayout = payouts.find(p => p.status === 'scheduled');
+
+      return `
+        <div>
+          <div style="font-family:'Cormorant Garamond',serif;font-size:28px;margin-bottom:4px"><em style="color:var(--gold)">${group.name}</em></div>
+          <p style="color:var(--dim);font-size:13px;margin-bottom:24px">£${group.monthly_contribution}/${group.cycle_frequency} · ${members.length} members · Active</p>
+
+          <div class="stat-grid">
+            <div class="stat-card"><div class="stat-label">Pot per Cycle</div><div class="stat-val gold">£${totalPot.toLocaleString()}</div></div>
+            <div class="stat-card"><div class="stat-label">My Position</div><div class="stat-val">${myPayout ? '#' + myPayout.position : 'TBD'}</div></div>
+            <div class="stat-card"><div class="stat-label">Members</div><div class="stat-val">${members.length}</div></div>
+            <div class="stat-card"><div class="stat-label">My Payments</div><div class="stat-val green">${myPayments.length}</div></div>
+          </div>
+
+          ${myPayout ? `
+          <div class="section">
+            <div class="sec-title">My Payout</div>
+            <div class="payout-item">
+              <div class="pos-badge p${myPayout.position <= 3 ? myPayout.position : ''}">#${myPayout.position}</div>
+              <div class="payout-info">
+                <div class="payout-name">You</div>
+                <div class="payout-date">Scheduled: ${new Date(myPayout.payout_date).toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' })}</div>
+              </div>
+              <span class="payout-status ps-me">Pot: £${myPayout.payout_amount?.toLocaleString()}</span>
+            </div>
+          </div>
+          ` : ''}
+
+          ${nextPayout ? `
+          <div class="section">
+            <div class="sec-title">Next Payout</div>
+            <div class="payout-item">
+              <div class="pos-badge p${nextPayout.position <= 3 ? nextPayout.position : ''}">#${nextPayout.position}</div>
+              <div class="payout-info">
+                <div class="payout-name">${nextPayout.profiles?.full_name || 'Member'}</div>
+                <div class="payout-date">${new Date(nextPayout.payout_date).toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' })}</div>
+              </div>
+              <span class="payout-status ps-sched">Scheduled</span>
+            </div>
+          </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderPayouts() {
+      let html = `<div class="section"><div class="sec-title">Payout Order</div>`;
+      if (!payouts.length) { html += `<div class="empty">No payout order yet.</div>`; }
+      else {
+        payouts.forEach(p => {
+          const isMe = p.user_id === user.id;
+          const name = isMe ? 'You' : (p.profiles?.full_name || 'Member');
+          const dateStr = p.payout_date ? new Date(p.payout_date).toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' }) : '—';
+          const cls = p.position <= 3 ? 'p' + p.position : '';
+          const statusCls = isMe ? 'ps-me' : p.status === 'completed' ? 'ps-done' : 'ps-sched';
+          const statusLabel = p.status === 'completed' ? '✓ Paid' : isMe ? 'Your turn' : 'Scheduled';
+          html += `<div class="payout-item">
+            <div class="pos-badge ${cls}">#${p.position}</div>
+            <div class="payout-info"><div class="payout-name">${name}${isMe ? ' 👈' : ''}</div><div class="payout-date">${dateStr} · £${p.payout_amount?.toLocaleString()}</div></div>
+            <span class="payout-status ${statusCls}">${statusLabel}</span>
+          </div>`;
+        });
+      }
+      html += `</div>`;
+      return html;
+    }
+
+    function renderPayments() {
+      const depositPaid = myPayments.find(p => p.payment_type === 'deposit');
+      const contributions = myPayments.filter(p => p.payment_type === 'contribution');
+      const latestCycle = contributions.length;
+      const needsContrib = myMember?.deposit_paid && (contributions.length < payouts.length || contributions.length < 1);
+
+      let html = `
+        <div class="section">
+          <div class="sec-title">My Payments</div>
+          <div class="contrib-row">
+            <div class="contrib-label">Refundable Deposit<small>£${group.deposit_amount}</small></div>
+            ${depositPaid ? '<span class="paid-tag">✓ Paid</span>' : '<span style="color:var(--dim);font-size:12px">Not paid</span>'}
+          </div>
+      `;
+
+      // Show contribution buttons for upcoming cycles
+      for (let i = 1; i <= Math.max(payouts.length, 1); i++) {
+        const paid = contributions.find(c => c.cycle_number === i);
+        html += `<div class="contrib-row">
+          <div class="contrib-label">Cycle ${i} Contribution<small>£${group.monthly_contribution} due on cycle ${i}</small></div>
+          ${paid ? `<span class="paid-tag">✓ Paid ${new Date(paid.paid_at).toLocaleDateString('en-GB', { day:'numeric', month:'short' })}</span>` : `<button class="btn-pay" onclick="payContribution(${i})">Pay £${group.monthly_contribution}</button>`}
+        </div>`;
+      }
+
+      html += `</div>`;
+
+      // Payment history
+      if (myPayments.length > 0) {
+        html += `<div class="section" style="margin-top:0"><div class="sec-title">Payment History</div>`;
+        myPayments.forEach(p => {
+          html += `<div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #1a1a1a;font-size:13px">
+            <span>${p.payment_type === 'deposit' ? '🔒 Deposit' : `💰 Contribution (Cycle ${p.cycle_number})`}</span>
+            <span style="color:var(--green)">£${p.amount} ✓</span>
+          </div>`;
+        });
+        html += `</div>`;
+      }
+
+      // Creator: send contribution reminder
+      if (isCreator) {
+        html += `
+          <div class="section" style="margin-top:0;border-color:rgba(168,85,247,.2)">
+            <div class="sec-title">Reminder Emails</div>
+            <p style="font-size:13px;color:var(--dim);margin-bottom:14px">Send contribution reminders to all members.</p>
+            <button class="btn-pay" onclick="sendContribReminders()" style="width:100%">📧 Send Contribution Reminders</button>
+            <div id="reminderResult"></div>
+          </div>`;
+      }
+
+      return html;
+    }
+
+    function renderMembersTab() {
+      let html = `<div class="section"><div class="sec-title">Members (${members.length})</div>`;
+      members.forEach(m => {
+        const name = m.profiles?.full_name || m.email || 'Member';
+        const email = m.profiles?.email || m.email || '';
+        const payout = payouts.find(p => p.user_id === m.user_id);
+        html += `<div class="member-row">
+          <div class="avatar">${name[0].toUpperCase()}</div>
+          <div style="flex:1;min-width:0">
+            <div style="font-size:13px;font-weight:500">${name}${m.user_id === user.id ? ' (you)' : ''}</div>
+            <div style="font-size:11px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${email}</div>
+          </div>
+          <div class="badges">
+            ${m.role === 'creator' ? '<span class="badge by">Creator</span>' : ''}
+            ${m.deposit_paid ? '<span class="badge bg">Deposit ✓</span>' : '<span class="badge" style="background:rgba(239,68,68,.1);color:var(--red);border:1px solid rgba(239,68,68,.3)">Deposit ✗</span>'}
+            ${payout ? `<span class="badge" style="background:rgba(168,85,247,.15);color:var(--purple);border:1px solid rgba(168,85,247,.3)">#${payout.position}</span>` : ''}
+          </div>
+        </div>`;
+      });
+      html += `</div>`;
+      return html;
+    }
+
+    function renderSocialLeft() {
+      return `
+        <div>
+          <div class="section">
+            <div class="sec-title">Video Call</div>
+            <p style="font-size:13px;color:var(--dim);margin-bottom:14px">Start a group video call — free, no sign-up required.</p>
+            <button class="video-btn" onclick="toggleVideo()">
+              <div class="video-icon">📹</div>
+              <div class="video-text">
+                <div class="video-title">Start Group Video Call</div>
+                <div class="video-sub">Powered by Jitsi Meet — free & instant</div>
+              </div>
+            </button>
+            <div id="jitsiContainer"></div>
+          </div>
+        </div>`;
+    }
+
+    function renderChatPanel() {
+      return `
+        <div class="chat-panel">
+          <div class="chat-header">
+            <span class="chat-title">💬 Group Chat</span>
+            <span style="font-size:11px;color:var(--dim)">Real-time</span>
+          </div>
+          <div class="chat-messages" id="chatMessages">
+            <div class="empty" style="padding:20px"><div style="font-size:24px;margin-bottom:6px">💬</div><p style="font-size:12px">Loading messages...</p></div>
+          </div>
+          <div class="chat-input-wrap">
+            <textarea class="chat-input" id="chatInput" placeholder="Message the group..." rows="1" onkeydown="handleChatKey(event)"></textarea>
+            <button class="btn-send" onclick="sendMessage()">Send</button>
+          </div>
+        </div>`;
+    }
+
+    async function loadChatMessages() {
+      const { data: msgs } = await supabase
+        .from('chat_messages')
+        .select('*, profiles(full_name)')
+        .eq('group_id', groupId)
+        .order('created_at', { ascending: true })
+        .limit(100);
+
+      const container = document.getElementById('chatMessages');
+      if (!container) return;
+      if (!msgs?.length) {
+        container.innerHTML = `<div class="empty" style="padding:20px"><div style="font-size:24px;margin-bottom:6px">💬</div><p style="font-size:12px">No messages yet. Say hello!</p></div>`;
+        return;
+      }
+      container.innerHTML = msgs.map(m => buildMsgHtml(m)).join('');
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function buildMsgHtml(msg) {
+      const isMe = msg.user_id === user.id;
+      const name = msg.profiles?.full_name || 'Member';
+      const time = new Date(msg.created_at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+      return `<div class="msg ${isMe ? 'mine' : 'other'}">
+        <div class="msg-bubble">${escapeHtml(msg.message)}</div>
+        <div class="msg-meta">${isMe ? '' : `<span>${name}</span> ·`} <span>${time}</span></div>
+      </div>`;
+    }
+
+    function appendChatMessage(msg) {
+      const container = document.getElementById('chatMessages');
+      if (!container) return;
+      // Remove empty state
+      const empty = container.querySelector('.empty');
+      if (empty) empty.remove();
+      
+      // Fetch profile for new message
+      supabase.from('profiles').select('full_name').eq('id', msg.user_id).single().then(({ data }) => {
+        const msgWithProfile = { ...msg, profiles: data };
+        container.insertAdjacentHTML('beforeend', buildMsgHtml(msgWithProfile));
+        container.scrollTop = container.scrollHeight;
+      });
+    }
+
+    function handleChatKey(e) {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+    }
+
+    async function sendMessage() {
+      const input = document.getElementById('chatInput');
+      if (!input) return;
+      const msg = input.value.trim();
+      if (!msg) return;
+      input.value = '';
+
+      const { error } = await supabase.from('chat_messages').insert({ group_id: groupId, user_id: user.id, message: msg });
+      if (error) console.error('Chat error:', error);
+    }
+
+    function escapeHtml(text) {
+      return text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    let jitsiActive = false;
+    function toggleVideo() {
+      const container = document.getElementById('jitsiContainer');
+      if (!container) return;
+      if (jitsiActive) {
+        container.style.display = 'none';
+        container.innerHTML = '';
+        jitsiActive = false;
+        return;
+      }
+      const roomName = 'uqube-' + groupId.replace(/-/g,'').slice(0,16);
+      container.style.display = 'block';
+      container.innerHTML = `<iframe src="https://meet.jit.si/${roomName}" allow="camera; microphone; fullscreen; display-capture" style="width:100%;height:350px;border:none;border-radius:10px"></iframe>`;
+      jitsiActive = true;
+    }
+
+    async function payContribution(cycleNumber) {
+      if (!confirm(`Mock Payment: Mark £${group.monthly_contribution} Cycle ${cycleNumber} contribution as paid?`)) return;
+      const { error } = await supabase.from('payments').insert({ group_id: groupId, user_id: user.id, payment_type: 'contribution', amount: group.monthly_contribution, cycle_number: cycleNumber, status: 'completed' });
+      if (error) { alert('Error: ' + error.message); return; }
+      await loadAll();
+    }
+
+    async function sendContribReminders() {
+      const btn = document.querySelector('[onclick="sendContribReminders()"]');
+      if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>Sending...'; }
+
+      const notify = members.map(m => ({ email: m.profiles?.email || m.email, name: m.profiles?.full_name || m.email }));
+      const nextCycle = (myPayments.filter(p => p.payment_type === 'contribution').length || 0) + 1;
+
+      try {
+        const r = await fetch('/api/send-contribution-reminder', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ members: notify, groupName: group.name, groupId, amount: group.monthly_contribution, cycleNumber: nextCycle })
+        });
+        const data = await r.json();
+        const sent = data.results?.filter(r => r.success).length || 0;
+        document.getElementById('reminderResult').innerHTML = `<div class="reminder-sent">✓ Sent reminders to ${sent}/${notify.length} members</div>`;
+      } catch (e) {
+        document.getElementById('reminderResult').innerHTML = `<div style="color:var(--accent);font-size:12px;margin-top:8px">Error: ${e.message}</div>`;
+      }
+      if (btn) { btn.disabled = false; btn.textContent = '📧 Send Contribution Reminders'; }
+    }
+
+    init();
+  </script>
+</body>
+</html>

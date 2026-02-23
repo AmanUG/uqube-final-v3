@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Group - U'Qube</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@supabase/supabase-js@2.39.3/dist/umd/supabase.js"></script>
+  <script src="/supabase-config.js"></script>
+  <style>
+    :root { --black:#1a1a1a; --dark2:#0f0f0f; --gold:#C9A96E; --gold-dark:#8A7A60; --accent:#E07340; --text:#E8E6E3; --text-dim:#A39D95; }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'DM Sans',sans-serif; background:var(--black); color:var(--text); overflow-x:hidden; }
+    .onboarding-container { max-width:480px; margin:0 auto; min-height:100vh; display:flex; flex-direction:column; }
+    .onboarding-header { padding:24px 24px 0; display:flex; justify-content:space-between; align-items:center; }
+    .logo { font-family:'Cormorant Garamond',serif; font-size:28px; color:var(--gold); font-weight:600; cursor:pointer; }
+    .step-indicator { font-size:13px; color:var(--text-dim); letter-spacing:0.05em; }
+    .progress-bar { height:3px; background:rgba(201,169,110,0.1); margin:24px 0 0; }
+    .progress-fill { height:100%; background:var(--gold); transition:width 0.4s ease; }
+    .onboarding-content { flex:1; padding:48px 24px 24px; display:flex; flex-direction:column; }
+    .step { display:none; flex-direction:column; flex:1; animation:fadeIn 0.4s ease; }
+    .step.active { display:flex; }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+    .step-icon { font-size:40px; text-align:center; margin-bottom:24px; }
+    h1 { font-family:'Cormorant Garamond',serif; font-size:36px; line-height:1.2; margin-bottom:16px; text-align:center; }
+    h1 em { color:var(--gold); font-style:normal; }
+    .step-desc { font-size:15px; line-height:1.6; color:var(--text-dim); text-align:center; margin-bottom:36px; }
+    .form-group { margin-bottom:20px; }
+    label { display:block; font-size:12px; letter-spacing:0.08em; text-transform:uppercase; color:var(--gold); margin-bottom:10px; }
+    input, textarea, select { width:100%; background:rgba(201,169,110,0.05); border:1px solid rgba(201,169,110,0.15); color:var(--text); padding:14px 16px; font-size:15px; font-family:'DM Sans',sans-serif; border-radius:8px; transition:all 0.3s; appearance:none; }
+    select option { background:#1a1a1a; }
+    input:focus, textarea:focus, select:focus { outline:none; border-color:var(--gold); background:rgba(201,169,110,0.08); }
+    textarea { resize:vertical; min-height:90px; }
+    .select-wrap { position:relative; }
+    .select-wrap::after { content:'▾'; position:absolute; right:14px; top:50%; transform:translateY(-50%); color:var(--gold); pointer-events:none; }
+    .hint { font-size:12px; color:var(--text-dim); margin-top:6px; }
+    .btn-container { margin-top:auto; padding-top:24px; display:flex; gap:12px; }
+    .btn { flex:1; padding:16px 24px; font-size:15px; font-weight:500; border:none; border-radius:8px; cursor:pointer; transition:all 0.3s; font-family:'DM Sans',sans-serif; }
+    .btn-primary { background:var(--gold); color:var(--black); }
+    .btn-primary:hover { background:var(--gold-dark); transform:translateY(-2px); }
+    .btn-primary:disabled { opacity:0.5; cursor:not-allowed; transform:none; }
+    .btn-secondary { background:transparent; color:var(--text-dim); border:1px solid rgba(201,169,110,0.2); }
+    .btn-secondary:hover { border-color:var(--gold); color:var(--text); }
+    .summary-card { background:rgba(201,169,110,0.05); border:1px solid rgba(201,169,110,0.15); border-radius:12px; padding:22px; margin-bottom:20px; }
+    .summary-row { display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid rgba(201,169,110,0.1); }
+    .summary-row:last-child { border-bottom:none; }
+    .summary-label { font-size:13px; color:var(--text-dim); }
+    .summary-value { font-size:13px; color:var(--text); font-weight:500; }
+    .success-circle { width:100px; height:100px; border-radius:50%; background:rgba(201,169,110,0.1); border:2px solid var(--gold); display:flex; align-items:center; justify-content:center; font-size:44px; margin:0 auto 28px; animation:scaleIn 0.5s ease; }
+    @keyframes scaleIn { from{transform:scale(0);opacity:0} to{transform:scale(1);opacity:1} }
+    .member-tag { display:flex; justify-content:space-between; align-items:center; padding:10px 14px; border:1px solid rgba(201,169,110,0.15); border-radius:8px; margin-bottom:8px; font-size:13px; }
+    .member-tag.sent { border-color:rgba(16,185,129,0.3); background:rgba(16,185,129,0.05); }
+    .member-tag.failed { border-color:rgba(224,115,64,0.3); background:rgba(224,115,64,0.05); }
+    .tag-badge { font-size:11px; padding:2px 8px; border-radius:4px; font-weight:600; }
+    .tag-badge.sent { background:rgba(16,185,129,0.2); color:#10b981; }
+    .tag-badge.failed { background:rgba(224,115,64,0.2); color:var(--accent); }
+    .spinner { display:inline-block; width:14px; height:14px; border:2px solid rgba(26,26,26,0.3); border-top-color:#1a1a1a; border-radius:50%; animation:spin 0.8s linear infinite; vertical-align:middle; margin-right:6px; }
+    @keyframes spin { to{transform:rotate(360deg)} }
+  </style>
+</head>
+<body>
+  <div class="onboarding-container">
+    <div class="onboarding-header">
+      <div class="logo" onclick="window.location.href='/dashboard-empty.html'">U'Qube</div>
+      <div class="step-indicator">Step <span id="currentStep">1</span> of 2</div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:50%"></div></div>
+
+    <div class="onboarding-content">
+
+      <!-- Step 1 -->
+      <div class="step active" data-step="1">
+        <div class="step-icon">👥</div>
+        <h1>Create Your <em>Group</em></h1>
+        <p class="step-desc">Set up your savings circle. Members will receive real invite emails.</p>
+
+        <div class="form-group">
+          <label>Group Name</label>
+          <input type="text" id="groupName" placeholder="e.g., Family Circle, Friends Fund">
+        </div>
+        <div class="form-group">
+          <label>Contribution Amount (£)</label>
+          <input type="number" id="contribution" placeholder="100" min="10">
+          <p class="hint">This amount is also your refundable deposit</p>
+        </div>
+        <div class="form-group">
+          <label>Cycle Frequency</label>
+          <div class="select-wrap">
+            <select id="cycleFrequency">
+              <option value="1 week">Every 1 Week</option>
+              <option value="2 weeks">Every 2 Weeks</option>
+              <option value="3 weeks">Every 3 Weeks</option>
+              <option value="1 month" selected>Every 1 Month</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Invite Member Emails</label>
+          <textarea id="memberEmails" placeholder="friend1@example.com&#10;friend2@example.com&#10;friend3@example.com"></textarea>
+          <p class="hint">One per line or comma-separated. Each gets a real invite email.</p>
+        </div>
+
+        <div class="btn-container">
+          <button class="btn btn-primary" onclick="goToReview()">Review & Continue →</button>
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="step" data-step="2">
+        <div class="step-icon">✅</div>
+        <h1>Review & <em>Create</em></h1>
+        <p class="step-desc">Confirm details. Your deposit will be mock-paid and invite emails will be sent.</p>
+
+        <div class="summary-card">
+          <div class="summary-row"><span class="summary-label">Group Name</span><span class="summary-value" id="summaryName">—</span></div>
+          <div class="summary-row"><span class="summary-label">Contribution / Cycle</span><span class="summary-value" id="summaryContrib">—</span></div>
+          <div class="summary-row"><span class="summary-label">Cycle Frequency</span><span class="summary-value" id="summaryFreq">—</span></div>
+          <div class="summary-row"><span class="summary-label">Members (incl. you)</span><span class="summary-value" id="summaryMembers">—</span></div>
+          <div class="summary-row"><span class="summary-label">Refundable Deposit</span><span class="summary-value" id="summaryDeposit">—</span></div>
+          <div class="summary-row" style="margin-top:8px;padding-top:14px;border-top:2px solid rgba(201,169,110,0.3)">
+            <span class="summary-label" style="color:var(--gold)">Your Total Today</span>
+            <span class="summary-value" style="color:var(--gold);font-size:17px" id="summaryTotal">—</span>
+          </div>
+        </div>
+
+        <p class="hint" style="text-align:center;margin-bottom:16px">
+          "Create Group" will mock your deposit payment and send real invite emails to all members.
+        </p>
+
+        <div class="btn-container">
+          <button class="btn btn-secondary" onclick="goBack()">← Back</button>
+          <button class="btn btn-primary" id="createBtn" onclick="createGroup()">Create & Send Invites</button>
+        </div>
+      </div>
+
+      <!-- Step 3: Success -->
+      <div class="step" data-step="3">
+        <div class="success-circle">✓</div>
+        <h1>Group <em>Created!</em></h1>
+        <p class="step-desc">Invites sent! The dashboard shows who's accepted and paid their deposit.</p>
+        <div id="inviteResults" style="margin-bottom:24px"></div>
+        <div class="btn-container">
+          <button class="btn btn-primary" onclick="goToDashboard()">Go to Dashboard →</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    let currentStep = 1;
+    let currentUser = null;
+    let createdGroupId = null;
+    let parsedEmails = [];
+
+    async function init() {
+      await new Promise(r => setTimeout(r, 500));
+      currentUser = await getCurrentUser();
+      if (!currentUser) {
+        alert('Please log in first.');
+        window.location.href = '/index.html';
+      }
+    }
+
+    function goToReview() {
+      const groupName = document.getElementById('groupName').value.trim();
+      const contribution = document.getElementById('contribution').value;
+      const emailsRaw = document.getElementById('memberEmails').value.trim();
+      const cycleFreq = document.getElementById('cycleFrequency').value;
+
+      if (!groupName || !contribution) { alert('Please fill in group name and contribution amount.'); return; }
+
+      parsedEmails = emailsRaw
+        .split(/[\n,]+/)
+        .map(e => e.trim().toLowerCase())
+        .filter(e => e && e.includes('@') && e !== currentUser.email.toLowerCase());
+      parsedEmails = [...new Set(parsedEmails)];
+
+      if (parsedEmails.length < 1) { alert('Please invite at least 1 member.'); return; }
+
+      document.getElementById('summaryName').textContent = groupName;
+      document.getElementById('summaryContrib').textContent = '£' + parseFloat(contribution).toFixed(2) + ' / ' + cycleFreq;
+      document.getElementById('summaryFreq').textContent = cycleFreq;
+      document.getElementById('summaryMembers').textContent = parsedEmails.length + 1;
+      document.getElementById('summaryDeposit').textContent = '£' + parseFloat(contribution).toFixed(2);
+      document.getElementById('summaryTotal').textContent = '£' + (parseFloat(contribution) * 2).toFixed(2);
+
+      document.querySelector('.step.active').classList.remove('active');
+      currentStep = 2;
+      document.querySelector('[data-step="2"]').classList.add('active');
+      document.getElementById('progressFill').style.width = '100%';
+      document.getElementById('currentStep').textContent = '2';
+    }
+
+    function goBack() {
+      document.querySelector('.step.active').classList.remove('active');
+      currentStep = 1;
+      document.querySelector('[data-step="1"]').classList.add('active');
+      document.getElementById('progressFill').style.width = '50%';
+      document.getElementById('currentStep').textContent = '1';
+    }
+
+    async function createGroup() {
+      const btn = document.getElementById('createBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span>Creating...';
+
+      const groupName = document.getElementById('groupName').value.trim();
+      const contribution = parseFloat(document.getElementById('contribution').value);
+      const cycleFreq = document.getElementById('cycleFrequency').value;
+
+      try {
+        // 1. Create group
+        const { data: group, error: gErr } = await supabase
+          .from('groups')
+          .insert({ name: groupName, creator_id: currentUser.id, monthly_contribution: contribution, deposit_amount: contribution, cycle_frequency: cycleFreq, total_members: parsedEmails.length + 1, status: 'pending' })
+          .select().single();
+        if (gErr) throw gErr;
+        createdGroupId = group.id;
+
+        // 2. Add creator as member
+        await supabase.from('group_members').insert({ group_id: group.id, user_id: currentUser.id, email: currentUser.email, role: 'creator', invite_status: 'accepted', deposit_paid: true, deposit_paid_at: new Date().toISOString() });
+
+        // 3. Record creator deposit payment
+        await supabase.from('payments').insert({ group_id: group.id, user_id: currentUser.id, payment_type: 'deposit', amount: contribution, status: 'completed' });
+
+        // 4. Get creator name
+        const profile = await getUserProfile(currentUser.id);
+        const creatorName = profile?.full_name || currentUser.email;
+
+        // 5. Invite each member
+        const results = [];
+        for (const email of parsedEmails) {
+          const { data: existingProfile } = await supabase.from('profiles').select('id').eq('email', email).maybeSingle();
+
+          const memberData = { group_id: group.id, email, role: 'member', invite_status: 'pending', deposit_paid: false, first_contribution_paid: false };
+          if (existingProfile) memberData.user_id = existingProfile.id;
+
+          const { data: member, error: mErr } = await supabase.from('group_members').insert(memberData).select().single();
+          if (mErr) { results.push({ email, success: false, error: mErr.message }); continue; }
+
+          const { data: invite, error: iErr } = await supabase.from('invites').insert({ group_id: group.id, group_member_id: member.id, email }).select('invite_token').single();
+          if (iErr) { results.push({ email, success: false, error: iErr.message }); continue; }
+
+          try {
+            const r = await fetch('/api/send-invite', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ email, groupName, inviteToken: invite.invite_token, creatorName, contributionAmount: contribution, depositAmount: contribution, cycleFrequency: cycleFreq })
+            });
+            const rd = await r.json();
+            results.push({ email, success: !!rd.success });
+            await supabase.from('email_logs').insert({ recipient_email: email, email_type: 'invite', group_id: group.id, status: rd.success ? 'sent' : 'failed' });
+          } catch (e) {
+            results.push({ email, success: false, error: 'Network error' });
+          }
+        }
+
+        // Show results
+        const resultsEl = document.getElementById('inviteResults');
+        const sentCount = results.filter(r => r.success).length;
+        let html = `<p style="font-size:13px;color:var(--text-dim);margin-bottom:12px">${sentCount}/${results.length} invite email${results.length !== 1 ? 's' : ''} sent</p>`;
+        results.forEach(r => {
+          html += `<div class="member-tag ${r.success ? 'sent' : 'failed'}"><span>${r.email}</span><span class="tag-badge ${r.success ? 'sent' : 'failed'}">${r.success ? '✓ Sent' : '✗ Failed'}</span></div>`;
+        });
+        resultsEl.innerHTML = html;
+
+        // Move to success
+        document.querySelector('.step.active').classList.remove('active');
+        document.querySelector('[data-step="3"]').classList.add('active');
+
+      } catch (err) {
+        console.error(err);
+        btn.disabled = false;
+        btn.textContent = 'Create & Send Invites';
+        alert('Error: ' + err.message);
+      }
+    }
+
+    function goToDashboard() {
+      window.location.href = `/dashboard-pending.html${createdGroupId ? '?groupId=' + createdGroupId : ''}`;
+    }
+
+    init();
+  </script>
+</body>
+</html>

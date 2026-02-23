@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Group Invite - U'Qube</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@supabase/supabase-js@2.39.3/dist/umd/supabase.js"></script>
+  <script src="/supabase-config.js"></script>
+  <style>
+    :root { --black:#1a1a1a; --gold:#C9A96E; --gold-dark:#8A7A60; --accent:#E07340; --text:#E8E6E3; --text-dim:#A39D95; --green:#10b981; }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'DM Sans',sans-serif; background:var(--black); color:var(--text); min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px; }
+    .card { max-width:440px; width:100%; background:#111; border:1px solid #222; border-radius:20px; overflow:hidden; }
+    .card-header { background:linear-gradient(135deg, #6c3de8 0%, #a855f7 100%); padding:32px; text-align:center; }
+    .logo { font-family:'Cormorant Garamond',serif; font-size:28px; color:#fff; font-weight:600; margin-bottom:4px; }
+    .card-body { padding:32px; }
+    h2 { font-family:'Cormorant Garamond',serif; font-size:28px; color:var(--text); margin-bottom:12px; text-align:center; }
+    h2 em { color:var(--gold); font-style:normal; }
+    .text { color:var(--text-dim); font-size:14px; line-height:1.6; text-align:center; margin-bottom:24px; }
+    .info-box { background:#1a1a1a; border:1px solid #2a2a2a; border-radius:12px; padding:18px; margin-bottom:24px; }
+    .info-row { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid #222; }
+    .info-row:last-child { border-bottom:none; }
+    .info-label { font-size:12px; color:#555; }
+    .info-value { font-size:13px; color:var(--text); font-weight:600; }
+    .buttons { display:flex; gap:12px; }
+    .btn { flex:1; padding:15px; border-radius:10px; border:none; cursor:pointer; font-size:14px; font-weight:700; font-family:'DM Sans',sans-serif; transition:all 0.3s; }
+    .btn-accept { background:linear-gradient(135deg,#6c3de8,#a855f7); color:white; }
+    .btn-accept:hover { opacity:0.9; transform:translateY(-2px); }
+    .btn-decline { background:#1a1a1a; color:var(--text-dim); border:1px solid #333; }
+    .btn-decline:hover { border-color:#555; color:var(--text); }
+    .btn:disabled { opacity:0.5; cursor:not-allowed; transform:none; }
+    .status-icon { font-size:56px; text-align:center; margin-bottom:16px; }
+    .loading { text-align:center; color:var(--text-dim); padding:24px; }
+    .spinner { display:inline-block; width:32px; height:32px; border:3px solid rgba(201,169,110,0.2); border-top-color:var(--gold); border-radius:50%; animation:spin 0.8s linear infinite; margin-bottom:12px; }
+    @keyframes spin { to{transform:rotate(360deg)} }
+    .auth-section { margin-top:24px; padding-top:24px; border-top:1px solid #222; }
+    .auth-title { font-size:13px; color:var(--text-dim); margin-bottom:16px; text-align:center; }
+    input { width:100%; background:rgba(201,169,110,0.05); border:1px solid rgba(201,169,110,0.15); color:var(--text); padding:13px 16px; font-size:14px; font-family:'DM Sans',sans-serif; border-radius:8px; margin-bottom:10px; }
+    input:focus { outline:none; border-color:var(--gold); }
+    .btn-auth { width:100%; padding:13px; background:var(--gold); color:var(--black); border:none; border-radius:8px; font-size:14px; font-weight:700; cursor:pointer; font-family:'DM Sans',sans-serif; margin-top:6px; }
+    .btn-auth:hover { background:var(--gold-dark); }
+    .tab-btns { display:flex; gap:8px; margin-bottom:16px; }
+    .tab-btn { flex:1; padding:8px; border:1px solid rgba(201,169,110,0.2); background:transparent; color:var(--text-dim); border-radius:6px; cursor:pointer; font-size:13px; font-family:'DM Sans',sans-serif; }
+    .tab-btn.active { background:rgba(201,169,110,0.1); border-color:var(--gold); color:var(--gold); }
+    .error-msg { color:var(--accent); font-size:12px; margin-top:6px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="card-header">
+      <div class="logo">U'Qube</div>
+      <div style="font-size:13px;color:rgba(255,255,255,0.7)">Group Savings Platform</div>
+    </div>
+    <div class="card-body" id="cardBody">
+      <div class="loading">
+        <div class="spinner"></div>
+        <p>Loading invite...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get('token');
+    const action = params.get('action'); // 'accept' or 'decline'
+
+    let inviteData = null;
+    let groupData = null;
+    let currentUser = null;
+
+    async function init() {
+      if (!token) {
+        showError('Invalid invite link.');
+        return;
+      }
+
+      // Load invite data
+      const { data: invite, error } = await supabase
+        .from('invites')
+        .select('*, groups(*)')
+        .eq('invite_token', token)
+        .single();
+
+      if (error || !invite) {
+        showError('This invite link is invalid or has expired.');
+        return;
+      }
+
+      if (invite.status === 'accepted') {
+        showAlreadyResponded('accepted', invite.groups?.name);
+        return;
+      }
+      if (invite.status === 'declined') {
+        showAlreadyResponded('declined', invite.groups?.name);
+        return;
+      }
+      if (new Date(invite.expires_at) < new Date()) {
+        showError('This invite has expired. Please ask the group creator to resend it.');
+        return;
+      }
+
+      inviteData = invite;
+      groupData = invite.groups;
+
+      // Check if user is logged in
+      currentUser = await getCurrentUser();
+
+      if (action === 'decline') {
+        // Auto-decline if action=decline in URL
+        await processResponse('declined');
+        return;
+      }
+
+      if (currentUser) {
+        // User logged in — check if email matches
+        const { data: profile } = await supabase.from('profiles').select('email').eq('id', currentUser.id).single();
+        if (profile?.email === invite.email) {
+          showInviteCard(true);
+        } else {
+          showInviteCard(false, 'Note: You are logged in as a different account. Log in with ' + invite.email + ' to accept.');
+        }
+      } else {
+        showInviteCard(false);
+      }
+    }
+
+    function showInviteCard(isLoggedIn, warning = null) {
+      const cycle = groupData?.cycle_frequency || '1 month';
+      document.getElementById('cardBody').innerHTML = `
+        <h2>You're Invited to<br><em>${groupData?.name || 'a Group'}</em></h2>
+        <p class="text">${warning || 'You have been invited to join a U\'Qube savings circle!'}</p>
+        <div class="info-box">
+          <div class="info-row"><span class="info-label">Group</span><span class="info-value">${groupData?.name}</span></div>
+          <div class="info-row"><span class="info-label">Contribution</span><span class="info-value">£${groupData?.monthly_contribution} / ${cycle}</span></div>
+          <div class="info-row"><span class="info-label">Deposit (refundable)</span><span class="info-value">£${groupData?.deposit_amount}</span></div>
+        </div>
+        ${isLoggedIn ? `
+          <div class="buttons">
+            <button class="btn btn-accept" onclick="acceptInvite()">✓ Accept & Join</button>
+            <button class="btn btn-decline" onclick="declineInvite()">✗ Decline</button>
+          </div>
+        ` : `
+          <div class="auth-section">
+            <p class="auth-title">Sign up or log in to respond to this invite</p>
+            <div class="tab-btns">
+              <button class="tab-btn active" onclick="showTab('login')">Log In</button>
+              <button class="tab-btn" onclick="showTab('signup')">Sign Up</button>
+            </div>
+            <div id="loginForm">
+              <input type="email" id="loginEmail" placeholder="Email" value="${inviteData.email}">
+              <input type="password" id="loginPassword" placeholder="Password">
+              <div id="loginError" class="error-msg"></div>
+              <button class="btn-auth" onclick="loginAndAccept()">Log In & Accept Invite</button>
+            </div>
+            <div id="signupForm" style="display:none">
+              <input type="text" id="signupName" placeholder="Your full name">
+              <input type="email" id="signupEmail" placeholder="Email" value="${inviteData.email}">
+              <input type="password" id="signupPassword" placeholder="Password (min 6 chars)">
+              <div id="signupError" class="error-msg"></div>
+              <button class="btn-auth" onclick="signupAndAccept()">Sign Up & Accept Invite</button>
+            </div>
+            <div style="text-align:center;margin-top:16px">
+              <button class="btn btn-decline" style="width:100%" onclick="declineInvite()">✗ Decline Invite Instead</button>
+            </div>
+          </div>
+        `}
+      `;
+    }
+
+    function showTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      event.target.classList.add('active');
+      document.getElementById('loginForm').style.display = tab === 'login' ? '' : 'none';
+      document.getElementById('signupForm').style.display = tab === 'signup' ? '' : 'none';
+    }
+
+    async function loginAndAccept() {
+      const email = document.getElementById('loginEmail').value;
+      const password = document.getElementById('loginPassword').value;
+      const errEl = document.getElementById('loginError');
+      errEl.textContent = '';
+
+      try {
+        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        currentUser = data.user;
+        await acceptInvite();
+      } catch (e) {
+        errEl.textContent = e.message;
+      }
+    }
+
+    async function signupAndAccept() {
+      const name = document.getElementById('signupName').value;
+      const email = document.getElementById('signupEmail').value;
+      const password = document.getElementById('signupPassword').value;
+      const errEl = document.getElementById('signupError');
+      errEl.textContent = '';
+
+      if (!name || !email || !password) { errEl.textContent = 'Please fill all fields'; return; }
+      if (password.length < 6) { errEl.textContent = 'Password must be at least 6 characters'; return; }
+
+      try {
+        const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { full_name: name } } });
+        if (error) throw error;
+        currentUser = data.user;
+        // Wait a moment for profile trigger
+        await new Promise(r => setTimeout(r, 1000));
+        await acceptInvite();
+      } catch (e) {
+        errEl.textContent = e.message;
+      }
+    }
+
+    async function acceptInvite() {
+      await processResponse('accepted');
+    }
+
+    async function declineInvite() {
+      if (!confirm('Are you sure you want to decline this group invite?')) return;
+      await processResponse('declined');
+    }
+
+    async function processResponse(status) {
+      try {
+        // Update invite status
+        await supabase.from('invites').update({ status, responded_at: new Date().toISOString() }).eq('invite_token', token);
+
+        // Update group_member invite_status
+        const updateData = { invite_status: status };
+        if (status === 'accepted' && currentUser) {
+          updateData.user_id = currentUser.id;
+        }
+        await supabase.from('group_members').update(updateData).eq('id', inviteData.group_member_id);
+
+        if (status === 'accepted') {
+          showSuccess(groupData?.name);
+        } else {
+          showDeclined(groupData?.name);
+        }
+      } catch (e) {
+        showError('Error processing response: ' + e.message);
+      }
+    }
+
+    function showSuccess(groupName) {
+      document.getElementById('cardBody').innerHTML = `
+        <div class="status-icon">🎉</div>
+        <h2>You've <em>Joined!</em></h2>
+        <p class="text">Welcome to <strong>${groupName}</strong>! Once all members have accepted and paid their deposits, the group will start and the wheel will be spun.</p>
+        <a href="/dashboard-empty.html" style="display:block;text-align:center;padding:14px;background:linear-gradient(135deg,#6c3de8,#a855f7);color:white;border-radius:10px;text-decoration:none;font-weight:700;margin-top:24px">Go to Dashboard →</a>
+      `;
+    }
+
+    function showDeclined(groupName) {
+      document.getElementById('cardBody').innerHTML = `
+        <div class="status-icon">👋</div>
+        <h2>Invite <em>Declined</em></h2>
+        <p class="text">You've declined the invite to <strong>${groupName}</strong>. The group creator will be notified.</p>
+      `;
+    }
+
+    function showAlreadyResponded(status, groupName) {
+      document.getElementById('cardBody').innerHTML = `
+        <div class="status-icon">${status === 'accepted' ? '✅' : '❌'}</div>
+        <h2>Already <em>Responded</em></h2>
+        <p class="text">You've already ${status} the invite to <strong>${groupName}</strong>.</p>
+        ${status === 'accepted' ? '<a href="/dashboard-empty.html" style="display:block;text-align:center;padding:14px;background:linear-gradient(135deg,#6c3de8,#a855f7);color:white;border-radius:10px;text-decoration:none;font-weight:700;margin-top:20px">Go to Dashboard →</a>' : ''}
+      `;
+    }
+
+    function showError(msg) {
+      document.getElementById('cardBody').innerHTML = `
+        <div class="status-icon">⚠️</div>
+        <h2>Invite <em>Error</em></h2>
+        <p class="text">${msg}</p>
+      `;
+    }
+
+    init();
+  </script>
+</body>
+</html>

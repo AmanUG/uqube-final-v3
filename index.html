@@ -1,0 +1,1829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>U'Qube — Savings Together, Always</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #C9A96E;
+    --gold-light: #E8D5A3;
+    --gold-dark: #8B6914;
+    --black: #0A0804;
+    --dark: #111009;
+    --dark2: #1A1712;
+    --warm: #2A2218;
+    --cream: #F5EDD8;
+    --cream2: #EDE0C4;
+    --text: #D4C4A0;
+    --text-dim: #8A7A60;
+    --accent: #E07340;
+    --accent2: #C85A2A;
+    --white: #FAF6EE;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    width: 8px; height: 8px;
+    background: var(--gold);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.1s ease;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9998;
+    transition: transform 0.15s ease, width 0.3s, height 0.3s, opacity 0.3s;
+    transform: translate(-50%, -50%);
+    opacity: 0.5;
+  }
+
+  /* Noise texture overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    opacity: 0.4;
+    pointer-events: none;
+    z-index: 1000;
+  }
+
+  /* ===== HEADER ===== */
+  header {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 24px 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(to bottom, rgba(10,8,4,0.95), transparent);
+    transition: all 0.4s ease;
+  }
+
+  header.scrolled {
+    background: rgba(10,8,4,0.97);
+    padding: 16px 60px;
+    border-bottom: 1px solid rgba(201,169,110,0.1);
+    backdrop-filter: blur(20px);
+  }
+
+  .logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--gold);
+    letter-spacing: 0.05em;
+    text-decoration: none;
+  }
+
+  .logo span {
+    color: var(--accent);
+  }
+
+  nav {
+    display: flex;
+    align-items: center;
+    gap: 40px;
+  }
+
+  nav a {
+    color: var(--text-dim);
+    text-decoration: none;
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    transition: color 0.3s;
+  }
+
+  nav a:hover { color: var(--gold); }
+
+  .header-cta {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .btn-ghost {
+    padding: 10px 24px;
+    border: 1px solid rgba(201,169,110,0.4);
+    color: var(--gold);
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: none;
+    text-decoration: none;
+    transition: all 0.3s;
+  }
+  .btn-ghost:hover {
+    background: rgba(201,169,110,0.1);
+    border-color: var(--gold);
+  }
+
+  .btn-primary {
+    padding: 10px 28px;
+    background: var(--gold);
+    color: var(--black);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: none;
+    text-decoration: none;
+    border: none;
+    transition: all 0.3s;
+    display: inline-block;
+  }
+  .btn-primary:hover {
+    background: var(--gold-light);
+    transform: translateY(-1px);
+  }
+
+  /* ===== HERO ===== */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+    padding: 0 60px;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse 80% 60% at 70% 50%, rgba(201,169,110,0.07) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 40% at 20% 80%, rgba(224,115,64,0.05) 0%, transparent 50%),
+      radial-gradient(ellipse 60% 60% at 80% 20%, rgba(139,105,20,0.06) 0%, transparent 50%),
+      var(--black);
+  }
+
+  /* Geometric pattern background */
+  .hero-pattern {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 55%;
+    height: 100%;
+    opacity: 0.06;
+    background-image: 
+      repeating-linear-gradient(60deg, var(--gold) 0, var(--gold) 1px, transparent 0, transparent 50%),
+      repeating-linear-gradient(-60deg, var(--gold) 0, var(--gold) 1px, transparent 0, transparent 50%);
+    background-size: 40px 40px;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 680px;
+    animation: fadeUp 1.2s ease forwards;
+  }
+
+  .hero-eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 28px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .hero-eyebrow::before {
+    content: '';
+    width: 32px;
+    height: 1px;
+    background: var(--accent);
+    display: block;
+  }
+
+  .hero h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(52px, 7vw, 96px);
+    font-weight: 300;
+    line-height: 1.0;
+    color: var(--white);
+    margin-bottom: 12px;
+  }
+
+  .hero h1 em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .hero h1 .line2 {
+    display: block;
+    font-weight: 600;
+    color: var(--gold);
+  }
+
+  .hero-sub {
+    font-size: 17px;
+    line-height: 1.7;
+    color: var(--text-dim);
+    margin: 28px 0 48px;
+    max-width: 480px;
+    font-weight: 300;
+  }
+
+  .hero-actions {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  .btn-large {
+    padding: 16px 44px;
+    background: var(--gold);
+    color: var(--black);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: none;
+    text-decoration: none;
+    border: none;
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    position: relative;
+    overflow: hidden;
+    display: inline-block;
+  }
+
+  .btn-large::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0.15);
+    transform: translateX(-100%);
+    transition: transform 0.4s ease;
+  }
+
+  .btn-large:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 20px 40px rgba(201,169,110,0.25);
+  }
+
+  .btn-large:hover::after { transform: translateX(0); }
+
+  .watch-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--text-dim);
+    text-decoration: none;
+    font-size: 14px;
+    transition: color 0.3s;
+  }
+
+  .watch-link:hover { color: var(--gold); }
+
+  .play-btn {
+    width: 44px; height: 44px;
+    border: 1px solid rgba(201,169,110,0.4);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s;
+    flex-shrink: 0;
+  }
+
+  .watch-link:hover .play-btn {
+    background: rgba(201,169,110,0.1);
+    border-color: var(--gold);
+  }
+
+  .play-btn svg { margin-left: 3px; }
+
+  /* Hero right side — coffee ceremony illustration */
+  .hero-visual {
+    position: absolute;
+    right: 60px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 420px;
+    height: 420px;
+    opacity: 0;
+    animation: fadeIn 1.5s 0.5s ease forwards;
+  }
+
+  /* Coffee Ceremony SVG Animation */
+  .coffee-svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .steam-line {
+    stroke-dasharray: 40;
+    stroke-dashoffset: 40;
+    animation: steamRise 2.5s ease-in-out infinite;
+  }
+
+  .steam-line:nth-child(2) { animation-delay: 0.4s; }
+  .steam-line:nth-child(3) { animation-delay: 0.8s; }
+
+  @keyframes steamRise {
+    0% { stroke-dashoffset: 40; opacity: 0; }
+    30% { opacity: 0.8; }
+    100% { stroke-dashoffset: -40; opacity: 0; }
+  }
+
+  /* Hero stats */
+  .hero-stats {
+    position: absolute;
+    bottom: 60px;
+    left: 60px;
+    display: flex;
+    gap: 60px;
+    z-index: 2;
+    animation: fadeUp 1.2s 0.6s ease both;
+  }
+
+  .stat {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    text-align: center;
+  }
+
+  .stat-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 36px;
+    font-weight: 600;
+    color: var(--gold);
+    line-height: 1;
+    text-align: center;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    text-align: center;
+  }
+
+  /* ===== MARQUEE ===== */
+  .marquee-section {
+    border-top: 1px solid rgba(201,169,110,0.1);
+    border-bottom: 1px solid rgba(201,169,110,0.1);
+    padding: 20px 0;
+    overflow: hidden;
+    background: rgba(201,169,110,0.03);
+  }
+
+  .marquee-track {
+    display: flex;
+    gap: 80px;
+    animation: marquee 20s linear infinite;
+    white-space: nowrap;
+  }
+
+  .marquee-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    flex-shrink: 0;
+  }
+
+  .marquee-dot {
+    width: 4px; height: 4px;
+    background: var(--gold);
+    border-radius: 50%;
+  }
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* ===== HOW IT WORKS ===== */
+  .section {
+    padding: 120px 60px;
+    position: relative;
+  }
+
+  .section-label {
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .section-label::before {
+    content: '';
+    width: 24px;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(36px, 4vw, 58px);
+    font-weight: 300;
+    color: var(--white);
+    line-height: 1.1;
+    margin-bottom: 16px;
+  }
+
+  .section-title em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .section-sub {
+    font-size: 16px;
+    color: var(--text-dim);
+    max-width: 480px;
+    line-height: 1.7;
+    margin-bottom: 80px;
+  }
+
+  /* Steps */
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+    position: relative;
+  }
+
+  .step-wide {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    margin-top: 24px;
+  }
+
+  .step-wide .step-num {
+    flex-shrink: 0;
+  }
+
+  .step-wide h3 {
+    flex-shrink: 0;
+    margin: 0;
+  }
+
+  .step-wide p {
+    margin: 0;
+    flex: 1;
+  }
+
+  .steps-grid::before {
+    content: '';
+    position: absolute;
+    top: 32px;
+    left: 32px;
+    right: 32px;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--gold-dark), var(--gold), var(--gold-dark), transparent);
+    opacity: 0.4;
+  }
+
+  .step {
+    padding: 0;
+    position: relative;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .step.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .step:nth-child(2) { transition-delay: 0.1s; }
+  .step:nth-child(3) { transition-delay: 0.2s; }
+  .step:nth-child(4) { transition-delay: 0.3s; }
+  .step:nth-child(5) { transition-delay: 0.4s; }
+
+  .step-num {
+    width: 64px; height: 64px;
+    border: 1px solid rgba(201,169,110,0.3);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    color: var(--gold);
+    margin-bottom: 28px;
+    position: relative;
+    background: var(--dark);
+    transition: all 0.4s;
+  }
+
+  .step:hover .step-num {
+    background: var(--gold);
+    color: var(--black);
+    border-color: var(--gold);
+    box-shadow: 0 0 30px rgba(201,169,110,0.3);
+  }
+
+  .step-icon {
+    font-size: 24px;
+    margin-bottom: 16px;
+    display: block;
+  }
+
+  .step h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--white);
+    margin-bottom: 10px;
+  }
+
+  .step p {
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--text-dim);
+  }
+
+  /* ===== VIDEO SECTION ===== */
+  .video-section {
+    padding: 0 60px 120px;
+  }
+
+  .video-container {
+    position: relative;
+    background: var(--dark2);
+    border: 1px solid rgba(201,169,110,0.12);
+    overflow: hidden;
+    aspect-ratio: 16/7;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .video-bg-pattern {
+    position: absolute;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse at center, rgba(201,169,110,0.05) 0%, transparent 70%);
+  }
+
+  /* Coffee pot geometric illustration inside video section */
+  .video-illustration {
+    position: absolute;
+    right: 10%;
+    top: 50%;
+    transform: translateY(-50%);
+    opacity: 0.15;
+  }
+
+  .video-center {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+  }
+
+  .video-play-btn {
+    width: 80px; height: 80px;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 24px;
+    cursor: none;
+    transition: all 0.4s;
+    position: relative;
+  }
+
+  .video-play-btn::before {
+    content: '';
+    position: absolute;
+    inset: -8px;
+    border: 1px solid rgba(201,169,110,0.2);
+    border-radius: 50%;
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  .video-play-btn:hover {
+    background: var(--gold);
+    box-shadow: 0 0 40px rgba(201,169,110,0.3);
+  }
+
+  .video-play-btn:hover svg path { fill: var(--black); }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.1); opacity: 0.5; }
+  }
+
+  .video-label {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 26px;
+    font-weight: 300;
+    color: var(--white);
+    margin-bottom: 8px;
+  }
+
+  .video-sublabel {
+    font-size: 13px;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+  }
+
+  .video-corner {
+    position: absolute;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  .video-corner.tl { top: 24px; left: 24px; }
+  .video-corner.tr { top: 24px; right: 24px; }
+  .video-corner.bl { bottom: 24px; left: 24px; }
+  .video-corner.br { bottom: 24px; right: 24px; }
+
+  /* ===== FEATURES ===== */
+  .features-section {
+    padding: 120px 60px;
+    background: var(--dark2);
+    border-top: 1px solid rgba(201,169,110,0.08);
+    border-bottom: 1px solid rgba(201,169,110,0.08);
+  }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    margin-top: 80px;
+    background: rgba(201,169,110,0.08);
+  }
+
+  .feature-card {
+    background: var(--dark2);
+    padding: 48px;
+    transition: background 0.3s;
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 0.5s ease, transform 0.5s ease, background 0.3s;
+  }
+
+  .feature-card.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .feature-card:nth-child(2) { transition-delay: 0.1s; }
+  .feature-card:nth-child(3) { transition-delay: 0.15s; }
+  .feature-card:nth-child(4) { transition-delay: 0.2s; }
+  .feature-card:nth-child(5) { transition-delay: 0.25s; }
+  .feature-card:nth-child(6) { transition-delay: 0.3s; }
+
+  .feature-card:hover { background: var(--warm); }
+
+  .feature-icon {
+    width: 48px; height: 48px;
+    border: 1px solid rgba(201,169,110,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 24px;
+    font-size: 20px;
+    color: var(--gold);
+    transition: all 0.3s;
+  }
+
+  .feature-card:hover .feature-icon {
+    background: rgba(201,169,110,0.1);
+    border-color: var(--gold);
+  }
+
+  .feature-card h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--white);
+    margin-bottom: 12px;
+  }
+
+  .feature-card p {
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--text-dim);
+  }
+
+  /* ===== TRANSPARENCY ===== */
+  .transparency-section {
+    padding: 120px 60px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 100px;
+    align-items: center;
+  }
+
+  .fee-calculator {
+    background: var(--dark2);
+    border: 1px solid rgba(201,169,110,0.12);
+    padding: 48px;
+  }
+
+  .fee-calc-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    color: var(--white);
+    margin-bottom: 32px;
+    font-weight: 400;
+  }
+
+  .fee-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 0;
+    border-bottom: 1px solid rgba(201,169,110,0.08);
+    font-size: 14px;
+  }
+
+  .fee-row:last-child { border-bottom: none; }
+
+  .fee-label { color: var(--text-dim); }
+  .fee-amount { color: var(--gold); font-family: 'Cormorant Garamond', serif; font-size: 18px; }
+  .fee-amount.total { color: var(--white); font-size: 22px; }
+  .fee-label.total { color: var(--white); font-weight: 500; }
+
+  .fee-divider {
+    height: 1px;
+    background: rgba(201,169,110,0.2);
+    margin: 8px 0;
+  }
+
+  /* ===== COFFEE CEREMONY ===== */
+  .ceremony-section {
+    padding: 120px 60px 60px 60px;
+    text-align: center;
+    background: var(--dark2);
+    border-top: 1px solid rgba(201,169,110,0.08);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .ceremony-bg {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, rgba(201,169,110,0.04) 0%, transparent 70%);
+  }
+
+  .ceremony-animation {
+    width: 300px;
+    height: 300px;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  /* ===== CTA ===== */
+  .cta-section {
+    padding: 80px 60px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cta-bg {
+    position: absolute;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse 60% 60% at 50% 50%, rgba(201,169,110,0.08) 0%, transparent 60%);
+  }
+
+  .cta-section .section-title {
+    font-size: clamp(44px, 6vw, 80px);
+    max-width: 700px;
+    margin: 0 auto 28px;
+  }
+
+  .cta-section .section-sub {
+    margin: 0 auto 56px;
+    text-align: center;
+    max-width: 440px;
+  }
+
+  .cta-actions {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .trust-badges {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    margin-top: 60px;
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+  }
+
+  .badge-icon {
+    width: 20px; height: 20px;
+    color: var(--gold);
+  }
+
+  /* ===== FOOTER ===== */
+  footer {
+    border-top: 1px solid rgba(201,169,110,0.1);
+    padding: 60px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 24px;
+  }
+
+  .footer-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 24px;
+    color: var(--gold);
+    font-weight: 600;
+  }
+
+  .footer-links {
+    display: flex;
+    gap: 32px;
+  }
+
+  .footer-links a {
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+
+  .footer-links a:hover { color: var(--gold); }
+
+  .footer-copy {
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+
+  /* ===== ANIMATIONS ===== */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /* ===== MODAL ===== */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(10,8,4,0.95);
+    z-index: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s;
+    backdrop-filter: blur(10px);
+  }
+
+  .modal-overlay.active {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .modal {
+    background: var(--dark2);
+    border: 1px solid rgba(201,169,110,0.15);
+    padding: 60px;
+    max-width: 480px;
+    width: 90%;
+    transform: translateY(20px);
+    transition: transform 0.4s;
+    position: relative;
+  }
+
+  .modal-overlay.active .modal {
+    transform: translateY(0);
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 20px; right: 20px;
+    background: none;
+    border: none;
+    color: var(--text-dim);
+    cursor: none;
+    font-size: 20px;
+    transition: color 0.3s;
+  }
+
+  .modal-close:hover { color: var(--gold); }
+
+  .modal-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 32px;
+    font-weight: 300;
+    color: var(--white);
+    margin-bottom: 8px;
+  }
+
+  .modal-sub {
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-bottom: 36px;
+  }
+
+  .form-group {
+    margin-bottom: 20px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 8px;
+  }
+
+  .form-group input {
+    width: 100%;
+    background: rgba(201,169,110,0.05);
+    border: 1px solid rgba(201,169,110,0.15);
+    padding: 14px 16px;
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.3s;
+    cursor: none;
+  }
+
+  .form-group input:focus {
+    border-color: var(--gold);
+    background: rgba(201,169,110,0.08);
+  }
+
+  .modal-tabs {
+    display: flex;
+    margin-bottom: 32px;
+    border-bottom: 1px solid rgba(201,169,110,0.1);
+  }
+
+  .modal-tab {
+    padding: 12px 0;
+    margin-right: 32px;
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    cursor: none;
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: all 0.3s;
+  }
+
+  .modal-tab.active {
+    color: var(--gold);
+    border-bottom-color: var(--gold);
+  }
+
+  /* Feature badge */
+  .feature-card--highlight {
+    border-left: 2px solid var(--gold);
+    position: relative;
+  }
+  .feature-badge {
+    display: inline-block;
+    margin-top: 14px;
+    padding: 4px 12px;
+    border: 1px solid rgba(201,169,110,0.4);
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  /* ===== COMMUNITY ===== */
+  .community-section {
+    padding: 120px 60px;
+    background: var(--black);
+    position: relative;
+    overflow: hidden;
+  }
+  .community-inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+  .comm-features {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  .comm-feat {
+    display: flex;
+    gap: 18px;
+    align-items: flex-start;
+  }
+  .comm-feat-icon {
+    font-size: 24px;
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(201,169,110,0.07);
+    border: 1px solid rgba(201,169,110,0.15);
+  }
+  .comm-feat strong {
+    display: block;
+    color: var(--white);
+    font-size: 15px;
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+  .comm-feat p {
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 1.6;
+    margin: 0;
+  }
+  .community-visual {
+    height: 420px;
+  }
+  @media (max-width: 900px) {
+    .community-inner { grid-template-columns: 1fr; }
+    .community-section { padding: 80px 24px; }
+    .community-visual { height: 280px; }
+  }
+
+  /* Scroll reveal */
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Mobile */
+  @media (max-width: 900px) {
+    header { padding: 20px 24px; }
+    nav { display: none; }
+    .hero { padding: 100px 24px 140px; }
+    .hero-visual { display: none; }
+    .hero-stats { left: 24px; gap: 32px; }
+    .steps-grid { grid-template-columns: 1fr 1fr; gap: 40px; }
+    .steps-grid::before { display: none; }
+    .section, .video-section { padding: 80px 24px; }
+    .features-grid { grid-template-columns: 1fr; }
+    .transparency-section { grid-template-columns: 1fr; gap: 60px; padding: 80px 24px; }
+    .cta-section { padding: 100px 24px; }
+    footer { padding: 40px 24px; flex-direction: column; text-align: center; }
+    .features-section { padding: 80px 24px; }
+    .ceremony-section { padding: 80px 24px; }
+  }
+</style>
+
+<!-- Supabase SDK -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/supabase-config.js"></script>
+</head>
+<body>
+
+<!-- Custom cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- AUTH MODAL -->
+<div class="modal-overlay" id="authModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-tabs">
+      <button class="modal-tab active" onclick="switchTab(this, 'signup')">Create Account</button>
+      <button class="modal-tab" onclick="switchTab(this, 'login')">Sign In</button>
+    </div>
+    <div id="signupForm">
+      <div class="modal-title">Join U'Qube</div>
+      <div class="modal-sub">Start saving together with people you trust.</div>
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" id="signupName" placeholder="Your full name" required>
+      </div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="signupEmail" placeholder="you@example.com" required>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="signupPassword" placeholder="Create a strong password" required>
+      </div>
+      <div class="form-group">
+        <label>Confirm Password</label>
+        <input type="password" id="signupPasswordConfirm" placeholder="Re-enter your password" required>
+      </div>
+      <div class="form-group">
+        <label>Address</label>
+        <input type="text" id="signupAddress" placeholder="Your full address" required>
+      </div>
+      <div class="form-group">
+        <label>Phone Number (Optional)</label>
+        <input type="tel" id="signupPhone" placeholder="+44 7XXX XXXXXX">
+      </div>
+      <button class="btn-large" style="width:100%;text-align:center;margin-top:8px;" onclick="createAccount()">Create My Account</button>
+    </div>
+    <div id="loginForm" style="display:none">
+      <div class="modal-title">Welcome Back</div>
+      <div class="modal-sub">Sign in to your U'Qube account.</div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="loginEmail" placeholder="you@example.com">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="loginPassword" placeholder="Your password">
+      </div>
+      <button class="btn-large" style="width:100%;text-align:center;margin-top:8px;" onclick="loginUser()">Sign In</button>
+    </div>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header id="header">
+  <a href="#" class="logo">U<span>'</span>Qube</a>
+  <nav>
+    <a href="#how-it-works">How It Works</a>
+    <a href="#features">Features</a>
+    <a href="#transparency">Fees</a>
+  </nav>
+  <div class="header-cta">
+    <a href="#" class="btn-ghost" onclick="openModal('login'); return false;">Sign In</a>
+    <a href="#" class="btn-primary" onclick="openModal('signup'); return false;">Sign Up</a>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-pattern"></div>
+
+  <div class="hero-content">
+    <div class="hero-eyebrow">ROSCA — Rooted in Tradition. Built for Today.</div>
+    <h1>
+      Save Together,<br>
+      <em>Grow Together</em>
+      <span class="line2">— Always.</span>
+    </h1>
+    <p class="hero-sub">
+      U'Qube is a trusted group savings platform. Create a circle with friends or family, contribute monthly, and rotate payouts — transparently, securely, and beautifully.
+    </p>
+    <div class="hero-actions">
+      <a href="#" class="btn-large" onclick="openModal('signup'); return false;">Get Started</a>
+      <a href="#how-it-works" class="watch-link">
+        <div class="play-btn">
+          <svg width="12" height="14" viewBox="0 0 12 14" fill="none">
+            <path d="M1 1L11 7L1 13V1Z" fill="#C9A96E"/>
+          </svg>
+        </div>
+        Watch how it works
+      </a>
+    </div>
+  </div>
+
+  <!-- Coffee Ceremony Visual -->
+  <div class="hero-visual">
+    <svg class="coffee-svg" viewBox="0 0 420 420" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Decorative circle rings -->
+      <circle cx="210" cy="210" r="180" stroke="#C9A96E" stroke-width="0.5" opacity="0.2"/>
+      <circle cx="210" cy="210" r="150" stroke="#C9A96E" stroke-width="0.5" opacity="0.15"/>
+      <circle cx="210" cy="210" r="120" stroke="#C9A96E" stroke-width="0.3" opacity="0.1"/>
+
+      <!-- Jebena (Ethiopian/Eritrean coffee pot) - minimalist lines -->
+      <!-- Body -->
+      <path d="M185 270 Q175 250 175 230 Q175 195 210 185 Q245 195 245 230 Q245 250 235 270 Z" 
+            stroke="#C9A96E" stroke-width="1.5" fill="none" opacity="0.9"/>
+      <!-- Neck -->
+      <path d="M200 185 Q205 165 210 160 Q215 165 220 185" 
+            stroke="#C9A96E" stroke-width="1.5" fill="none" opacity="0.9"/>
+      <!-- Spout -->
+      <path d="M185 230 Q165 225 160 215 Q162 205 170 208" 
+            stroke="#C9A96E" stroke-width="1.5" fill="none" opacity="0.8"/>
+      <!-- Handle -->
+      <path d="M240 215 Q260 215 262 230 Q260 245 240 245" 
+            stroke="#C9A96E" stroke-width="1.5" fill="none" opacity="0.8"/>
+      <!-- Base/stand legs -->
+      <path d="M185 270 L178 290 M210 272 L210 292 M235 270 L242 290" 
+            stroke="#C9A96E" stroke-width="1" opacity="0.6"/>
+      <!-- Stand ring -->
+      <path d="M175 290 Q210 298 245 290" 
+            stroke="#C9A96E" stroke-width="1" fill="none" opacity="0.6"/>
+
+      <!-- Steam lines -->
+      <path class="steam-line" d="M200 155 Q196 140 200 128" stroke="#C9A96E" stroke-width="1" fill="none" opacity="0.7" stroke-linecap="round"/>
+      <path class="steam-line" d="M210 152 Q206 135 210 122" stroke="#C9A96E" stroke-width="1" fill="none" opacity="0.7" stroke-linecap="round"/>
+      <path class="steam-line" d="M220 155 Q216 140 220 128" stroke="#C9A96E" stroke-width="1" fill="none" opacity="0.7" stroke-linecap="round"/>
+
+      <!-- Coffee cups -->
+      <!-- Cup 1 -->
+      <path d="M140 310 L148 328 L164 328 L172 310 Z" stroke="#C9A96E" stroke-width="1" fill="none" opacity="0.7"/>
+      <path d="M138 310 L174 310" stroke="#C9A96E" stroke-width="1" opacity="0.7"/>
+      <path d="M164 318 Q170 318 170 323 Q170 328 164 328" stroke="#C9A96E" stroke-width="0.8" fill="none" opacity="0.5"/>
+      <!-- Cup 2 -->
+      <path d="M198 312 L206 328 L222 328 L230 312 Z" stroke="#C9A96E" stroke-width="1" fill="none" opacity="0.7"/>
+      <path d="M196 312 L232 312" stroke="#C9A96E" stroke-width="1" opacity="0.7"/>
+      <!-- Cup 3 -->
+      <path d="M248 310 L256 328 L272 328 L280 310 Z" stroke="#C9A96E" stroke-width="1" fill="none" opacity="0.7"/>
+      <path d="M246 310 L282 310" stroke="#C9A96E" stroke-width="1" opacity="0.7"/>
+      <path d="M248 318 Q242 318 242 323 Q242 328 248 328" stroke="#C9A96E" stroke-width="0.8" fill="none" opacity="0.5"/>
+
+      <!-- Decorative cross/star pattern (Eritrean inspired) -->
+      <g opacity="0.3" transform="translate(210,210)">
+        <line x1="-70" y1="0" x2="70" y2="0" stroke="#C9A96E" stroke-width="0.5"/>
+        <line x1="0" y1="-70" x2="0" y2="70" stroke="#C9A96E" stroke-width="0.5"/>
+        <line x1="-50" y1="-50" x2="50" y2="50" stroke="#C9A96E" stroke-width="0.5"/>
+        <line x1="50" y1="-50" x2="-50" y2="50" stroke="#C9A96E" stroke-width="0.5"/>
+      </g>
+
+      <!-- People dots (representing group members) -->
+      <circle cx="210" cy="100" r="6" fill="#C9A96E" opacity="0.6"/>
+      <circle cx="260" cy="118" r="5" fill="#C9A96E" opacity="0.5"/>
+      <circle cx="295" cy="158" r="5" fill="#C9A96E" opacity="0.5"/>
+      <circle cx="300" cy="210" r="4" fill="#C9A96E" opacity="0.4"/>
+      <circle cx="160" cy="118" r="5" fill="#C9A96E" opacity="0.5"/>
+      <circle cx="125" cy="158" r="5" fill="#C9A96E" opacity="0.5"/>
+      <circle cx="120" cy="210" r="4" fill="#C9A96E" opacity="0.4"/>
+
+      <!-- Connecting arcs between people -->
+      <path d="M210 100 Q237 108 260 118" stroke="#C9A96E" stroke-width="0.5" fill="none" opacity="0.3"/>
+      <path d="M260 118 Q280 136 295 158" stroke="#C9A96E" stroke-width="0.5" fill="none" opacity="0.3"/>
+      <path d="M210 100 Q183 108 160 118" stroke="#C9A96E" stroke-width="0.5" fill="none" opacity="0.3"/>
+      <path d="M160 118 Q140 136 125 158" stroke="#C9A96E" stroke-width="0.5" fill="none" opacity="0.3"/>
+    </svg>
+  </div>
+
+  <div class="hero-stats">
+    <div class="stat">
+      <div class="stat-num">100%</div>
+      <div class="stat-label">Transparent</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">0</div>
+      <div class="stat-label">Hidden Fees</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">∞</div>
+      <div class="stat-label">Group sizes</div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-section">
+  <div class="marquee-track">
+    <div class="marquee-item"><div class="marquee-dot"></div> Secure Stripe Payments</div>
+    <div class="marquee-item"><div class="marquee-dot"></div> Transparent Fee Structure</div>
+    <div class="marquee-item"><div class="marquee-dot"></div> Wheel of Names Rotation</div>
+    <div class="marquee-item"><div class="marquee-dot"></div> In-App Chat & Video</div>
+    <div class="marquee-item"><div class="marquee-dot"></div> Refundable Deposits</div>
+    <div class="marquee-item"><div class="marquee-dot"></div> Eritrean Equb Tradition</div>
+    <div class="marquee-item"><div class="marquee-dot"></div> Dispute Resolution</div>
+    <div class="marquee-item"><div class="marquee-dot"></div> Real-Time Notifications</div>
+    <!-- Duplicate for seamless loop -->
+    <div class="marquee-item"><div class="marquee-dot"></div> Secure Stripe Payments</div>
+    <div class="marquee-item"><div class="marquee-dot"></div> Transparent Fee Structure</div>
+    <div class="marquee-item"><div class="marquee-dot"></div> Wheel of Names Rotation</div>
+    <div class="marquee-item"><div class="marquee-dot"></div> In-App Chat & Video</div>
+    <div class="marquee-item"><div class="marquee-dot"></div> Refundable Deposits</div>
+    <div class="marquee-item"><div class="marquee-dot"></div> Eritrean Equb Tradition</div>
+    <div class="marquee-item"><div class="marquee-dot"></div> Dispute Resolution</div>
+    <div class="marquee-item"><div class="marquee-dot"></div> Real-Time Notifications</div>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section class="section" id="how-it-works">
+  <div class="section-label reveal">The Journey</div>
+  <h2 class="section-title reveal">How U'Qube <em>Works</em></h2>
+  <p class="section-sub reveal">Five simple steps from group creation to your first payout. Every member knows exactly what happens next.</p>
+
+  <div class="steps-grid">
+    <div class="step">
+      <div class="step-num">01</div>
+      <h3>Create Your Group</h3>
+      <p>Name your group and invite members via email. No commitment yet — just bring your circle together.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">02</div>
+      <h3>Set the Rules</h3>
+      <p>Once everyone joins, agree on a monthly contribution amount and cycle length as a group.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">03</div>
+      <h3>Spin the Wheel</h3>
+      <p>The Wheel of Names spins once to set the payout order for the entire rotation. Fair, random, final.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">04</div>
+      <h3>Activate with Deposit</h3>
+      <p>Each member pays a refundable deposit equal to one month's contribution to activate the group.</p>
+    </div>
+    <div class="step step-wide">
+      <div class="step-num">05</div>
+      <h3>Contribute & Rotate</h3>
+      <p>Monthly contributions are pooled and sent to the next person in order. Every member gets their turn.</p>
+    </div>
+  </div>
+</section>
+
+<!-- VIDEO SECTION -->
+<div class="video-section" id="video">
+  <div class="video-container reveal">
+    <div class="video-bg-pattern"></div>
+
+    <div class="video-illustration">
+      <svg width="300" height="300" viewBox="0 0 300 300" fill="none">
+        <circle cx="150" cy="150" r="120" stroke="#C9A96E" stroke-width="0.5"/>
+        <circle cx="150" cy="150" r="80" stroke="#C9A96E" stroke-width="0.5"/>
+        <circle cx="150" cy="150" r="40" stroke="#C9A96E" stroke-width="0.5"/>
+        <line x1="30" y1="150" x2="270" y2="150" stroke="#C9A96E" stroke-width="0.5"/>
+        <line x1="150" y1="30" x2="150" y2="270" stroke="#C9A96E" stroke-width="0.5"/>
+      </svg>
+    </div>
+
+    <div class="video-center">
+      <div class="video-play-btn" onclick="openVideoModal()">
+        <svg width="16" height="18" viewBox="0 0 16 18" fill="none">
+          <path d="M1 1L15 9L1 17V1Z" fill="#C9A96E"/>
+        </svg>
+      </div>
+      <div class="video-label">Watch U'Qube in Action</div>
+      <div class="video-sublabel">See how a group goes from zero to first payout</div>
+    </div>
+
+    <div class="video-corner tl">U'Qube — Explainer</div>
+    <div class="video-corner tr">3:24 min</div>
+    <div class="video-corner bl">HD</div>
+    <div class="video-corner br">Coming Soon</div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section class="features-section" id="features">
+  <div class="section-label reveal">Everything You Need</div>
+  <h2 class="section-title reveal">Built with <em>trust</em> at the core</h2>
+
+  <div class="feature-image-container reveal" style="max-width: 1000px; margin: 80px auto 0; text-align: center;">
+    <!-- Happy empowered people illustration with chat/video icons -->
+    <svg viewBox="0 0 1000 600" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:auto;">
+      <!-- Background glow -->
+      <ellipse cx="500" cy="500" rx="400" ry="80" fill="rgba(201,169,110,0.08)"/>
+      
+      <!-- Person 1 - Left (Young woman, confident pose) -->
+      <g transform="translate(100,180)">
+        <rect x="30" y="140" width="80" height="120" rx="12" fill="none" stroke="#C9A96E" stroke-width="2"/>
+        <circle cx="70" cy="100" r="45" fill="none" stroke="#C9A96E" stroke-width="2"/>
+        <ellipse cx="70" cy="70" rx="42" ry="25" fill="none" stroke="#C9A96E" stroke-width="2"/>
+        <line x1="90" y1="75" x2="110" y2="65" stroke="#C9A96E" stroke-width="2" stroke-linecap="round"/>
+        <path d="M55 105 Q70 118 85 105" stroke="#C9A96E" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <path d="M55 92 Q60 88 65 92" stroke="#C9A96E" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <path d="M75 92 Q80 88 85 92" stroke="#C9A96E" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <path d="M30 160 L10 130" stroke="#C9A96E" stroke-width="2" stroke-linecap="round"/>
+        <path d="M110 160 L130 130" stroke="#C9A96E" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="10" cy="130" r="8" fill="none" stroke="#C9A96E" stroke-width="2"/>
+        <circle cx="130" cy="130" r="8" fill="none" stroke="#C9A96E" stroke-width="2"/>
+        <path d="M5 125 L10 120 L15 125 L10 130 Z" fill="#E07340" opacity="0.6"/>
+        <path d="M125 125 L130 120 L135 125 L130 130 Z" fill="#E07340" opacity="0.6"/>
+      </g>
+
+      <!-- SMALL CHAT ICON 1 -->
+      <g transform="translate(220,150)">
+        <rect width="35" height="35" rx="8" fill="#C9A96E" opacity="0.9"/>
+        <path d="M8 12C8 10.3 9.3 9 11 9H24C25.7 9 27 10.3 27 12V20C27 21.7 25.7 23 24 23H16L8 28V12Z" stroke="white" stroke-width="1.5" fill="none"/>
+        <line x1="12" y1="14" x2="22" y2="14" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="12" y1="17" x2="19" y2="17" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+      </g>
+
+      <!-- Person 2 - Center Left (Young man, joyful) -->
+      <g transform="translate(280,150)">
+        <rect x="30" y="150" width="85" height="130" rx="12" fill="none" stroke="#C9A96E" stroke-width="2"/>
+        <circle cx="72" cy="105" r="48" fill="none" stroke="#C9A96E" stroke-width="2"/>
+        <path d="M30 100 Q72 65 115 100" stroke="#C9A96E" stroke-width="2" fill="none"/>
+        <path d="M52 115 Q72 132 92 115" stroke="#C9A96E" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <circle cx="57" cy="100" r="4" fill="#C9A96E"/>
+        <circle cx="87" cy="100" r="4" fill="#C9A96E"/>
+        <circle cx="45" cy="112" r="8" fill="#E07340" opacity="0.2"/>
+        <circle cx="99" cy="112" r="8" fill="#E07340" opacity="0.2"/>
+        <path d="M30 170 L85 190" stroke="#C9A96E" stroke-width="2" stroke-linecap="round"/>
+        <path d="M115 170 L60 190" stroke="#C9A96E" stroke-width="2" stroke-linecap="round"/>
+      </g>
+
+      <!-- SMALL VIDEO ICON 1 -->
+      <g transform="translate(430,120)">
+        <rect width="38" height="38" rx="8" fill="#E07340" opacity="0.9"/>
+        <rect x="8" y="12" width="16" height="14" rx="2" stroke="white" stroke-width="1.5" fill="none"/>
+        <circle cx="12" cy="16" r="1.5" fill="white" opacity="0.8"/>
+        <circle cx="20" cy="16" r="1.5" fill="white" opacity="0.8"/>
+        <path d="M24 14L30 11V27L24 24V14Z" fill="white"/>
+      </g>
+
+      <!-- Person 3 - Center (Young woman, leader) - TALLEST -->
+      <g transform="translate(480,120)">
+        <rect x="32" y="160" width="90" height="140" rx="12" fill="none" stroke="#C9A96E" stroke-width="2.5"/>
+        <circle cx="77" cy="110" r="52" fill="none" stroke="#C9A96E" stroke-width="2.5"/>
+        <ellipse cx="77" cy="75" rx="50" ry="30" fill="none" stroke="#C9A96E" stroke-width="2"/>
+        <path d="M30 90 Q27 120 32 150" stroke="#C9A96E" stroke-width="1.5" fill="none"/>
+        <path d="M124 90 Q127 120 122 150" stroke="#C9A96E" stroke-width="1.5" fill="none"/>
+        <path d="M55 120 Q77 140 99 120" stroke="#C9A96E" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <circle cx="60" cy="105" r="5" fill="#C9A96E"/>
+        <circle cx="94" cy="105" r="5" fill="#C9A96E"/>
+        <circle cx="62" cy="103" r="2" fill="#E8D5A3"/>
+        <circle cx="96" cy="103" r="2" fill="#E8D5A3"/>
+        <path d="M32 180 Q10 180 5 170" stroke="#C9A96E" stroke-width="2" stroke-linecap="round"/>
+        <path d="M122 180 Q144 180 149 170" stroke="#C9A96E" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="77" cy="110" r="65" stroke="#E8D5A3" stroke-width="0.5" opacity="0.3"/>
+      </g>
+
+      <!-- SMALL CHAT ICON 2 -->
+      <g transform="translate(620,180)">
+        <rect width="35" height="35" rx="8" fill="#E07340" opacity="0.9"/>
+        <path d="M8 12C8 10.3 9.3 9 11 9H24C25.7 9 27 10.3 27 12V20C27 21.7 25.7 23 24 23H16L8 28V12Z" stroke="white" stroke-width="1.5" fill="none"/>
+        <line x1="12" y1="14" x2="22" y2="14" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="12" y1="17" x2="19" y2="17" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+      </g>
+
+      <!-- Person 4 - Center Right (Young man, energetic) -->
+      <g transform="translate(680,160)">
+        <rect x="28" y="145" width="85" height="128" rx="12" fill="none" stroke="#C9A96E" stroke-width="2"/>
+        <circle cx="70" cy="102" r="47" fill="none" stroke="#C9A96E" stroke-width="2"/>
+        <path d="M30 95 Q35 80 45 78 Q55 76 65 80 Q75 76 85 78 Q95 80 100 90 Q105 98 100 105" stroke="#C9A96E" stroke-width="2" fill="none"/>
+        <path d="M53 112 Q70 127 87 112" stroke="#C9A96E" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <path d="M54 98 Q59 94 64 98" stroke="#C9A96E" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <path d="M76 98 Q81 94 86 98" stroke="#C9A96E" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <path d="M28 165 L8 145" stroke="#C9A96E" stroke-width="2" stroke-linecap="round"/>
+        <path d="M113 175 L140 185" stroke="#C9A96E" stroke-width="2" stroke-linecap="round"/>
+        <path d="M140 185 L148 187" stroke="#C9A96E" stroke-width="2" stroke-linecap="round"/>
+      </g>
+
+      <!-- SMALL VIDEO ICON 2 -->
+      <g transform="translate(800,200)">
+        <rect width="38" height="38" rx="8" fill="#C9A96E" opacity="0.9"/>
+        <rect x="8" y="12" width="16" height="14" rx="2" stroke="white" stroke-width="1.5" fill="none"/>
+        <circle cx="12" cy="16" r="1.5" fill="white" opacity="0.8"/>
+        <circle cx="20" cy="16" r="1.5" fill="white" opacity="0.8"/>
+        <path d="M24 14L30 11V27L24 24V14Z" fill="white"/>
+      </g>
+
+      <!-- Person 5 - Right (Young woman, laughing) -->
+      <g transform="translate(860,190)">
+        <rect x="25" y="138" width="78" height="118" rx="12" fill="none" stroke="#C9A96E" stroke-width="2"/>
+        <circle cx="64" cy="98" r="44" fill="none" stroke="#C9A96E" stroke-width="2"/>
+        <path d="M25 95 Q64 68 103 95 L103 105 Q64 112 25 105 Z" stroke="#C9A96E" stroke-width="2" fill="none"/>
+        <path d="M48 108 Q64 122 80 108" stroke="#C9A96E" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <path d="M48 93 Q53 89 58 93" stroke="#C9A96E" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <path d="M70 93 Q75 89 80 93" stroke="#C9A96E" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <path d="M25 158 L15 140 L10 142" stroke="#C9A96E" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="10" cy="142" r="7" fill="none" stroke="#C9A96E" stroke-width="2"/>
+      </g>
+
+      <!-- Connection lines -->
+      <path d="M140 240 Q210 220 280 240" stroke="#C9A96E" stroke-width="1" opacity="0.3" stroke-dasharray="4 4"/>
+      <path d="M360 250 Q420 225 480 250" stroke="#C9A96E" stroke-width="1" opacity="0.3" stroke-dasharray="4 4"/>
+      <path d="M560 250 Q620 230 680 250" stroke="#C9A96E" stroke-width="1" opacity="0.3" stroke-dasharray="4 4"/>
+      <path d="M760 260 Q810 245 860 265" stroke="#C9A96E" stroke-width="1" opacity="0.3" stroke-dasharray="4 4"/>
+
+      <!-- Sparkles -->
+      <circle cx="180" cy="140" r="4" fill="#E07340" opacity="0.5"/>
+      <circle cx="420" cy="110" r="5" fill="#E8D5A3" opacity="0.6"/>
+      <circle cx="650" cy="135" r="4" fill="#E07340" opacity="0.5"/>
+      <circle cx="820" cy="160" r="3" fill="#E8D5A3" opacity="0.6"/>
+      
+      <path d="M220 100 L225 95 L230 100 L225 105 Z" fill="#E8D5A3" opacity="0.5"/>
+      <path d="M590 85 L596 78 L602 85 L596 92 Z" fill="#E8D5A3" opacity="0.5"/>
+      <path d="M780 120 L785 115 L790 120 L785 125 Z" fill="#E07340" opacity="0.5"/>
+
+      <text x="350" y="90" font-size="28" fill="#C9A96E" opacity="0.3">💰</text>
+      <text x="630" y="100" font-size="28" fill="#C9A96E" opacity="0.3">✨</text>
+      
+      <text x="500" y="550" text-anchor="middle" font-size="16" fill="#8A7A60" font-family="DM Sans, sans-serif">
+        Together, we're stronger
+      </text>
+    </svg>
+  </div>
+  </div>
+</section>
+
+<!-- COFFEE CEREMONY -->
+<section class="ceremony-section">
+  <div class="ceremony-bg"></div>
+  <div class="section-label reveal" style="justify-content:center">The Bond</div>
+  <h2 class="section-title reveal" style="max-width:700px;margin:0 auto 16px">More than <em>savings</em> — a bond that lasts</h2>
+  <p class="section-sub reveal" style="margin:0 auto 60px; text-align:center; max-width:560px;">
+    Rotating savings circles are more than financial tools. They're a reason to gather, a commitment to each other, and a way to stay connected with the people who matter most. U'Qube celebrates these moments throughout your journey.
+  </p>
+
+  <div class="ceremony-animation reveal">
+    <svg viewBox="0 0 300 300" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+      <!-- Outer ceremonial ring -->
+      <circle cx="150" cy="150" r="130" stroke="#C9A96E" stroke-width="0.5" opacity="0.2"
+        stroke-dasharray="8 4">
+        <animateTransform attributeName="transform" type="rotate" from="0 150 150" to="360 150 150" dur="60s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="150" cy="150" r="110" stroke="#C9A96E" stroke-width="0.5" opacity="0.15"
+        stroke-dasharray="4 8">
+        <animateTransform attributeName="transform" type="rotate" from="360 150 150" to="0 150 150" dur="40s" repeatCount="indefinite"/>
+      </circle>
+
+      <!-- Central Jebena -->
+      <g transform="translate(150,150) scale(1.3) translate(-60,-80)">
+        <!-- Body -->
+        <path d="M35 120 Q25 100 25 80 Q25 45 60 35 Q95 45 95 80 Q95 100 85 120 Z"
+              stroke="#C9A96E" stroke-width="1.5" fill="none" opacity="0.9"/>
+        <!-- Neck -->
+        <path d="M50 35 Q55 15 60 10 Q65 15 70 35"
+              stroke="#C9A96E" stroke-width="1.5" fill="none" opacity="0.9"/>
+        <!-- Spout -->
+        <path d="M35 80 Q15 75 10 65 Q12 55 20 58"
+              stroke="#C9A96E" stroke-width="1.5" fill="none" opacity="0.8"/>
+        <!-- Handle -->
+        <path d="M90 65 Q110 65 112 80 Q110 95 90 95"
+              stroke="#C9A96E" stroke-width="1.5" fill="none" opacity="0.8"/>
+        <!-- Base legs -->
+        <path d="M35 120 L28 140 M60 122 L60 142 M85 120 L92 140"
+              stroke="#C9A96E" stroke-width="1" opacity="0.6"/>
+        <path d="M25 140 Q60 148 95 140" stroke="#C9A96E" stroke-width="1" fill="none" opacity="0.6"/>
+
+        <!-- Animated steam -->
+        <path d="M50 5 Q46 -10 50 -22" stroke="#C9A96E" stroke-width="1" fill="none" opacity="0"
+          stroke-linecap="round">
+          <animate attributeName="opacity" values="0;0.8;0" dur="2.5s" repeatCount="indefinite"/>
+          <animate attributeName="d" values="M50 5 Q46 -10 50 -22;M50 5 Q54 -10 50 -22;M50 5 Q46 -10 50 -22" dur="2.5s" repeatCount="indefinite"/>
+        </path>
+        <path d="M60 2 Q56 -13 60 -25" stroke="#C9A96E" stroke-width="1" fill="none" opacity="0"
+          stroke-linecap="round">
+          <animate attributeName="opacity" values="0;0.8;0" dur="2.5s" begin="0.4s" repeatCount="indefinite"/>
+        </path>
+        <path d="M70 5 Q66 -10 70 -22" stroke="#C9A96E" stroke-width="1" fill="none" opacity="0"
+          stroke-linecap="round">
+          <animate attributeName="opacity" values="0;0.8;0" dur="2.5s" begin="0.8s" repeatCount="indefinite"/>
+        </path>
+      </g>
+
+      <!-- Coffee cups arranged around -->
+      <g opacity="0.7">
+        <!-- Cup bottom -->
+        <path d="M62 248 L70 264 L86 264 L94 248 Z" stroke="#C9A96E" stroke-width="1" fill="none"/>
+        <path d="M60 248 L96 248" stroke="#C9A96E" stroke-width="1"/>
+        <!-- Cup middle -->
+        <path d="M128 254 L136 268 L150 268 L158 254 Z" stroke="#C9A96E" stroke-width="1" fill="none"/>
+        <path d="M126 254 L160 254" stroke="#C9A96E" stroke-width="1"/>
+        <!-- Cup right -->
+        <path d="M206 248 L214 264 L230 264 L238 248 Z" stroke="#C9A96E" stroke-width="1" fill="none"/>
+        <path d="M204 248 L240 248" stroke="#C9A96E" stroke-width="1"/>
+        <path d="M204 256 Q198 256 198 262 Q198 268 204 268" stroke="#C9A96E" stroke-width="0.8" fill="none"/>
+      </g>
+
+      <!-- Incense sticks -->
+      <line x1="60" y1="240" x2="54" y2="200" stroke="#C9A96E" stroke-width="0.8" opacity="0.4"/>
+      <line x1="240" y1="240" x2="246" y2="200" stroke="#C9A96E" stroke-width="0.8" opacity="0.4"/>
+      <circle cx="54" cy="200" r="2" fill="#C9A96E" opacity="0.4"/>
+      <circle cx="246" cy="200" r="2" fill="#C9A96E" opacity="0.4"/>
+    </svg>
+  </div>
+
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="cta-bg"></div>
+  <div class="section-label reveal" style="justify-content:center">Begin Today</div>
+  <h2 class="section-title reveal" style="text-align:center">
+    Your group is<br><em>waiting for you</em>
+  </h2>
+  <p class="section-sub reveal" style="text-align:center;">
+    Create your account, invite your circle, and start your first Equb cycle in minutes.
+  </p>
+  <div class="cta-actions reveal">
+    <a href="#" class="btn-large" onclick="openModal('signup'); return false;">Create Free Account</a>
+    <a href="#how-it-works" class="btn-ghost">Learn More</a>
+  </div>
+
+  <div class="trust-badges reveal">
+    <div class="badge">
+      <svg class="badge-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+      </svg>
+      Bank-Grade Security
+    </div>
+    <div class="badge">
+      <svg class="badge-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/>
+        <line x1="1" y1="10" x2="23" y2="10"/>
+      </svg>
+      Powered by Stripe
+    </div>
+    <div class="badge">
+      <svg class="badge-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+      </svg>
+      Community First
+    </div>
+    <div class="badge">
+      <svg class="badge-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <circle cx="12" cy="12" r="10"/>
+        <polyline points="12 6 12 12 16 14"/>
+      </svg>
+      Real-Time Updates
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">U'Qube</div>
+  <div class="footer-links">
+    <a href="#">Privacy</a>
+    <a href="#">Terms</a>
+    <a href="#">Support</a>
+    <a href="#">Contact</a>
+  </div>
+  <div class="footer-copy">© 2025 U'Qube. All rights reserved.</div>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx - 4 + 'px';
+    cursor.style.top = my - 4 + 'px';
+  });
+
+  function animateRing() {
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    ring.style.left = rx + 'px';
+    ring.style.top = ry + 'px';
+    requestAnimationFrame(animateRing);
+  }
+  animateRing();
+
+  document.querySelectorAll('a, button').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      ring.style.width = '56px';
+      ring.style.height = '56px';
+      ring.style.opacity = '0.8';
+    });
+    el.addEventListener('mouseleave', () => {
+      ring.style.width = '36px';
+      ring.style.height = '36px';
+      ring.style.opacity = '0.5';
+    });
+  });
+
+  // Header scroll
+  window.addEventListener('scroll', () => {
+    document.getElementById('header').classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  // Scroll reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        if (e.target.classList.contains('reveal')) e.target.classList.add('visible');
+        if (e.target.classList.contains('step')) e.target.classList.add('visible');
+        if (e.target.classList.contains('feature-card')) e.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.reveal, .step, .feature-card').forEach(el => observer.observe(el));
+
+  // Modal
+  function openModal(tab) {
+    document.getElementById('authModal').classList.add('active');
+    document.body.style.overflow = 'hidden';
+    if (tab === 'login') {
+      document.querySelectorAll('.modal-tab').forEach((t,i) => t.classList.toggle('active', i===1));
+      document.getElementById('signupForm').style.display = 'none';
+      document.getElementById('loginForm').style.display = 'block';
+    } else {
+      document.querySelectorAll('.modal-tab').forEach((t,i) => t.classList.toggle('active', i===0));
+      document.getElementById('signupForm').style.display = 'block';
+      document.getElementById('loginForm').style.display = 'none';
+    }
+  }
+
+  function closeModal() {
+    document.getElementById('authModal').classList.remove('active');
+    document.body.style.overflow = '';
+  }
+
+  document.getElementById('authModal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  function switchTab(btn, tab) {
+    document.querySelectorAll('.modal-tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('signupForm').style.display = tab === 'signup' ? 'block' : 'none';
+    document.getElementById('loginForm').style.display = tab === 'login' ? 'block' : 'none';
+  }
+
+  function openVideoModal() {
+    alert("Video coming soon! You'll be able to link your YouTube explainer video here.");
+  }
+
+  function createAccount() {
+    // Validate form
+    const name = document.getElementById('signupName').value;
+    const email = document.getElementById('signupEmail').value;
+    const password = document.getElementById('signupPassword').value;
+    const passwordConfirm = document.getElementById('signupPasswordConfirm').value;
+    const address = document.getElementById('signupAddress').value;
+    
+    if (!name || !email || !password || !passwordConfirm || !address) {
+      alert('Please fill in all required fields');
+      return;
+    }
+    
+    if (password !== passwordConfirm) {
+      alert('Passwords do not match');
+      return;
+    }
+    
+    if (password.length < 8) {
+      alert('Password must be at least 8 characters');
+      return;
+    }
+    
+    // In production, this would validate and create the account via API
+    // For now, redirect to dashboard (empty state for new users)
+    window.location.href = '/dashboard-empty.html';
+  }
+</script>
+</body>
+</html>
